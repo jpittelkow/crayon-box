@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Letters: draw it</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#2457d6}a:hover{color:#1a3f9e}
+@keyframes ld-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+.ld-pulse{animation:ld-pulse 1.2s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce){.ld-pulse{animation:none}}
+</style>
+</helmet>
+<div style="width: 1280px; height: 800px; box-sizing: border-box; background: {{ground}}; position: relative; display: flex; align-items: center; justify-content: center; gap: 48px;">
+  <div style="position: absolute; top: 24px; left: 24px;"><a href="LettersPick.dc.html" aria-label="Back to the letters" style="box-sizing: border-box; border: 5px solid #23201c; background: #ffffff; box-shadow: 0 6px 0 #23201c; padding: 0; display: flex; align-items: center; justify-content: center; text-decoration: none; width: 104px; height: 104px; border-radius: 36px;"><svg width="58" height="58" viewBox="0 0 48 48" fill="none" stroke="#23201c" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 9L7 24l14 15"></path><path d="M8 24h33"></path></svg></a></div>
+  <div style="position: absolute; left: 24px; bottom: 24px;"><button aria-label="Wipe and draw again" style="box-sizing: border-box; border: 5px solid #23201c; background: #ffffff; box-shadow: 0 6px 0 #23201c; padding: 0; display: flex; align-items: center; justify-content: center; width: 104px; height: 104px; border-radius: 36px;"><svg width="58" height="58" viewBox="0 0 48 48" fill="none" stroke="#23201c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5h19l8 8v30H11z" fill="#ffffff"></path><path d="M30 5v8h8"></path><path d="M29.500 27a6 6 0 1 1-1.800-4.300"></path><path d="M29 18v5h-5"></path></svg></button></div>
+
+  <div style="box-sizing: border-box; width: 240px; height: 300px; border-radius: 36px; background: #ffffff; border: 5px solid #23201c; box-shadow: 0 6px 0 #23201c; display: flex; align-items: center; justify-content: center; margin-left: 80px;">
+    <svg width="160" height="213" viewBox="-10 -10 120 160" fill="none" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="The letter A to copy, small, drawn in dark ink">
+      <g stroke="#23201c" stroke-width="12"><path d="M50 5L10 135"></path><path d="M50 5L90 135"></path><path d="M26 88h48"></path></g>
+    </svg>
+  </div>
+
+  <div style="box-sizing: border-box; width: 560px; height: 700px; border-radius: 48px; background: #ffffff; border: 5px solid #23201c; box-shadow: 0 8px 0 #23201c; display: flex; align-items: center; justify-content: center;">
+    <svg width="440" height="586" viewBox="-10 -10 120 160" fill="none" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="{{scene}}">
+      <sc-if value="{{showInk}}">
+        <path d="M48 9Q44 30 37 55T24 102Q20 118 15 131" stroke="{{crayon}}" stroke-width="9" opacity="0.92"></path>
+        <path d="M51 7Q58 34 66 62T84 128" stroke="{{crayon}}" stroke-width="9" opacity="0.92"></path>
+        <path d="M27 84Q45 88 72 82" stroke="{{crayon}}" stroke-width="9" opacity="0.92"></path>
+      </sc-if>
+      <sc-if value="{{showDone}}">
+        <path d="M24 4l6 13 14 1.500-10.500 9.500L36.500 42 24 34.500 11.500 42l3-14L4 18.500 18 17z" transform="translate(78 -10) scale(0.55)" fill="#ffd23f" stroke="#23201c" stroke-width="4" stroke-linejoin="round"></path>
+      </sc-if>
+    </svg>
+  </div>
+
+  <div style="width: 104px; height: 104px;">
+    <sc-if value="{{showTick}}">
+      <button class="{{tickClass}}" aria-label="I drew it" style="box-sizing: border-box; border: 5px solid #23201c; background: #2fa35f; box-shadow: 0 6px 0 #23201c; padding: 0; display: flex; align-items: center; justify-content: center; width: 104px; height: 104px; border-radius: 36px;"><svg width="60" height="60" viewBox="0 0 48 48" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 25l9 9 19-20"></path></svg></button>
+    </sc-if>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"kid":{"editor":"enum","options":["star","heart","moon"],"default":"star"},"stage":{"editor":"enum","options":["empty","drawn","done"],"default":"drawn"},"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const tints = { star: '#ffe8c2', heart: '#e8dcfa', moon: '#cdf0ee' };
+    const crayons = { star: '#ff9f1c', heart: '#9b5de5', moon: '#12b5b0' };
+    const stage = this.props.stage || 'drawn';
+    const scenes = {
+      empty: 'An empty space beside a small A. The narrator says "Now you draw it." No road, no dots, no arrows',
+      drawn: 'A wobbly A drawn freehand in crayon in the empty space; a green tick button has appeared to say it is done',
+      done: 'The freehand A with a star: any try is praised, nothing is marked wrong'
+    };
+    return {
+      ground: tints[this.props.kid] || tints.star,
+      crayon: crayons[this.props.kid] || crayons.star,
+      showInk: stage !== 'empty',
+      showDone: stage === 'done',
+      showTick: stage === 'drawn',
+      tickClass: 'ld-pulse',
+      scene: scenes[stage]
+    };
+  }
+}
+</script>
+</body>
+</html>

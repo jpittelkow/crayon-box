@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Letters: the guide fades</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#2457d6}a:hover{color:#1a3f9e}
+@keyframes lf-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+.lf-dot{transform-box:fill-box;transform-origin:center;animation:lf-pulse 1.2s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce){.lf-dot{animation:none}}
+</style>
+</helmet>
+<div style="width: 1280px; height: 800px; box-sizing: border-box; background: {{ground}}; position: relative; display: flex; align-items: center; justify-content: center; gap: 40px; padding: 0 40px;">
+  <div style="position: absolute; top: 24px; left: 24px;"><a href="LettersPick.dc.html" aria-label="Back to the letters" style="box-sizing: border-box; border: 5px solid #23201c; background: #ffffff; box-shadow: 0 6px 0 #23201c; padding: 0; display: flex; align-items: center; justify-content: center; text-decoration: none; width: 104px; height: 104px; border-radius: 36px;"><svg width="58" height="58" viewBox="0 0 48 48" fill="none" stroke="#23201c" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 9L7 24l14 15"></path><path d="M8 24h33"></path></svg></a></div>
+
+  <div style="display: flex; flex-direction: column; align-items: center; gap: 16px;">
+    <div style="box-sizing: border-box; width: 340px; height: 440px; border-radius: 40px; background: #ffffff; border: 5px solid #23201c; box-shadow: 0 8px 0 #23201c; display: flex; align-items: center; justify-content: center;">
+      <svg width="270" height="360" viewBox="-10 -10 120 160" fill="none" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Full road: letter A as a wide pale road with a dotted centre line, green start dots and arrows">
+        <g stroke="#23201c" stroke-width="25"><path d="M50 5L10 135"></path><path d="M50 5L90 135"></path><path d="M26 88h48"></path></g>
+        <g stroke="#f4efe6" stroke-width="20"><path d="M50 5L10 135"></path><path d="M50 5L90 135"></path><path d="M26 88h48"></path></g>
+        <g stroke="#c9bba5" stroke-width="2.200" stroke-dasharray="0.1 5.500"><path d="M50 5L10 135"></path><path d="M50 5L90 135"></path><path d="M26 88h48"></path></g>
+        <g stroke="#23201c" stroke-width="5.500"><path d="M20.900 31.600L6.900 77.100"></path><path d="M12 72.400L6.900 77.100 5.400 70.400"></path><path d="M79.100 31.600L93.100 77.100"></path><path d="M88 72.400L93.100 77.100 94.600 70.400"></path><path d="M37 103H63"></path><path d="M58 99L63 103 58 107"></path></g>
+        <g stroke="#2fa35f" stroke-width="3.200"><path d="M20.900 31.600L6.900 77.100"></path><path d="M12 72.400L6.900 77.100 5.400 70.400"></path><path d="M79.100 31.600L93.100 77.100"></path><path d="M88 72.400L93.100 77.100 94.600 70.400"></path><path d="M37 103H63"></path><path d="M58 99L63 103 58 107"></path></g>
+        <circle cx="26" cy="88" r="6.500" fill="#ffffff" stroke="#2fa35f" stroke-width="3"></circle>
+        <circle cx="26" cy="88" r="2.400" fill="#2fa35f"></circle>
+        <circle class="lf-dot" cx="50" cy="5" r="9" fill="#2fa35f" stroke="#23201c" stroke-width="2.500"></circle>
+        <circle cx="50" cy="5" r="3.200" fill="#ffffff"></circle>
+      </svg>
+    </div>
+    <div style="font-family: 'Segoe UI', system-ui, sans-serif; font-size: 15px; color: #5a6472;">{{label1}}</div>
+  </div>
+
+  <div style="display: flex; flex-direction: column; align-items: center; gap: 16px;">
+    <div style="box-sizing: border-box; width: 340px; height: 440px; border-radius: 40px; background: #ffffff; border: 5px solid #23201c; box-shadow: 0 8px 0 #23201c; display: flex; align-items: center; justify-content: center;">
+      <svg width="270" height="360" viewBox="-10 -10 120 160" fill="none" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Thinner road: letter A as a narrow road, start dots and arrows still shown">
+        <g stroke="#23201c" stroke-width="{{thinOutline}}"><path d="M50 5L10 135"></path><path d="M50 5L90 135"></path><path d="M26 88h48"></path></g>
+        <g stroke="#f4efe6" stroke-width="{{thinFill}}"><path d="M50 5L10 135"></path><path d="M50 5L90 135"></path><path d="M26 88h48"></path></g>
+        <g opacity="0.55">
+          <g stroke="#23201c" stroke-width="5.500"><path d="M20.900 31.600L6.900 77.100"></path><path d="M12 72.400L6.900 77.100 5.400 70.400"></path><path d="M79.100 31.600L93.100 77.100"></path><path d="M88 72.400L93.100 77.100 94.600 70.400"></path><path d="M37 103H63"></path><path d="M58 99L63 103 58 107"></path></g>
+          <g stroke="#2fa35f" stroke-width="3.200"><path d="M20.900 31.600L6.900 77.100"></path><path d="M12 72.400L6.900 77.100 5.400 70.400"></path><path d="M79.100 31.600L93.100 77.100"></path><path d="M88 72.400L93.100 77.100 94.600 70.400"></path><path d="M37 103H63"></path><path d="M58 99L63 103 58 107"></path></g>
+        </g>
+        <circle cx="26" cy="88" r="6.500" fill="#ffffff" stroke="#2fa35f" stroke-width="3"></circle>
+        <circle cx="26" cy="88" r="2.400" fill="#2fa35f"></circle>
+        <circle class="lf-dot" cx="50" cy="5" r="9" fill="#2fa35f" stroke="#23201c" stroke-width="2.500"></circle>
+        <circle cx="50" cy="5" r="3.200" fill="#ffffff"></circle>
+      </svg>
+    </div>
+    <div style="font-family: 'Segoe UI', system-ui, sans-serif; font-size: 15px; color: #5a6472;">{{label2}}</div>
+  </div>
+
+  <div style="display: flex; flex-direction: column; align-items: center; gap: 16px;">
+    <div style="box-sizing: border-box; width: 340px; height: 440px; border-radius: 40px; background: #ffffff; border: 5px solid #23201c; box-shadow: 0 8px 0 #23201c; display: flex; align-items: center; justify-content: center;">
+      <svg width="270" height="360" viewBox="-10 -10 120 160" fill="none" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Start dots only: no road, just the green dots where each stroke starts, and the kid's crayon line">
+        <sc-if value="{{showGhost}}">
+          <g stroke="#ece6da" stroke-width="3" stroke-dasharray="0.1 6"><path d="M50 5L10 135"></path><path d="M50 5L90 135"></path><path d="M26 88h48"></path></g>
+        </sc-if>
+        <path d="M50 7Q46 22 41 40T30 80Q26 96 21 112T13 131" stroke="{{crayon}}" stroke-width="9" opacity="0.92"></path>
+        <circle cx="26" cy="88" r="6.500" fill="#ffffff" stroke="#2fa35f" stroke-width="3"></circle>
+        <circle cx="26" cy="88" r="2.400" fill="#2fa35f"></circle>
+        <circle class="lf-dot" cx="50" cy="5" r="9" fill="#2fa35f" stroke="#23201c" stroke-width="2.500"></circle>
+        <circle cx="50" cy="5" r="3.200" fill="#ffffff"></circle>
+      </svg>
+    </div>
+    <div style="font-family: 'Segoe UI', system-ui, sans-serif; font-size: 15px; color: #5a6472;">{{label3}}</div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"kid":{"editor":"enum","options":["star","heart","moon"],"default":"star"},"thinRoad":{"editor":"enum","options":["half width","two thirds"],"default":"half width"},"faintTrail":{"editor":"enum","options":["none","very faint dotted trail"],"default":"none"},"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const tints = { star: '#ffe8c2', heart: '#e8dcfa', moon: '#cdf0ee' };
+    const crayons = { star: '#ff9f1c', heart: '#9b5de5', moon: '#12b5b0' };
+    const half = this.props.thinRoad !== 'two thirds';
+    return {
+      ground: tints[this.props.kid] || tints.star,
+      crayon: crayons[this.props.kid] || crayons.star,
+      thinOutline: half ? 14 : 18,
+      thinFill: half ? 10 : 13.5,
+      showGhost: this.props.faintTrail === 'very faint dotted trail',
+      label1: 'Step 1: the full road (today)',
+      label2: 'Step 2: a thinner road, after 3 good finishes',
+      label3: 'Step 3: start dots only, after 5 good finishes'
+    };
+  }
+}
+</script>
+</body>
+</html>

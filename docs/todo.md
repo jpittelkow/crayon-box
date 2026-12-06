@@ -9,7 +9,10 @@ New maps come last on purpose: every piece a map is made from now exists (target
 loading a map from a folder), but more vehicles come first.
 
 ## 1. Letters: next (the owner, 2026-12-06)
-- Plan phase F (fade the guide, then draw beside it), after the playtest (D10).
+- Plan phase F (fade the guide, then draw beside it): [ADR 0049](adr/0049-letters-less-help-as-a-letter-is-learned.md)
+  accepted 2026-12-06 (every recommendation, F1 to F9; boards 37 to 39), built the same day on the branch
+  `letters/fade-and-draw-it`. Left: merge and release it, then see whether a kid takes to the thinner road, the
+  start dots and the empty space.
 - Writing words (built in 0.9.0: the Words tile on the Letters start screen, turned on per kid in the
   parent screen; the kid's name first, then short words, one letter at a time), the later steps of [ADR 0039](adr/0039-writing-words.md): "build it" with letter tiles (W10,
   after the first playtest), less help on a word done before, "write it your way" (its own ADR). Their narrator

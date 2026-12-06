@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Letters settings: the guide fades</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&amp;family=Fredoka:wght@500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#2457d6}a:hover{color:#1a3f9e}
+</style>
+</helmet>
+<div style="width: 1280px; height: 800px; box-sizing: border-box; display: flex; background: #f1f3f6; font-family: 'Atkinson Hyperlegible', 'Segoe UI', system-ui, sans-serif; font-size: 17px; line-height: 26px; color: #23201c;">
+  <nav aria-label="Parent area" style="box-sizing: border-box; width: 264px; flex-shrink: 0; padding: 28px 16px 20px; background: #1d2733; color: #ffffff; display: flex; flex-direction: column; gap: 4px;">
+    <div style="padding: 0 14px 20px; font-family: Fredoka, Nunito, system-ui, sans-serif; font-size: 22px; line-height: 28px; font-weight: 600;">Parent area</div>
+    <a href="Parent.dc.html" style="box-sizing: border-box; display: flex; align-items: center; height: 52px; padding: 0 14px; border-radius: 12px; text-decoration: none; font-size: 17px; color: #ffffff;">Settings</a>
+    <a href="Pictures.dc.html" style="box-sizing: border-box; display: flex; align-items: center; height: 52px; padding: 0 14px; border-radius: 12px; text-decoration: none; font-size: 17px; color: #ffffff;">Pictures</a>
+    <a href="DrivingParent.dc.html" style="box-sizing: border-box; display: flex; align-items: center; height: 52px; padding: 0 14px; border-radius: 12px; text-decoration: none; font-size: 17px; color: #ffffff;">Driving</a>
+    <a href="LettersParent.dc.html" aria-current="page" style="box-sizing: border-box; display: flex; align-items: center; height: 52px; padding: 0 14px; border-radius: 12px; text-decoration: none; font-size: 17px; background: #ffffff; color: #23201c; font-weight: 700;">Letters</a>
+    <a href="KitchenParent.dc.html" style="box-sizing: border-box; display: flex; align-items: center; height: 52px; padding: 0 14px; border-radius: 12px; text-decoration: none; font-size: 17px; color: #ffffff;">Kitchen</a>
+    <div style="flex-grow: 1;"></div>
+    <a href="Who.dc.html" style="box-sizing: border-box; display: flex; align-items: center; height: 52px; padding: 0 14px; border-radius: 12px; text-decoration: none; font-size: 17px; justify-content: center; background: #2457d6; color: #ffffff; font-weight: 700;">Back to the kids</a>
+  </nav>
+  <main style="flex-grow: 1; min-width: 0; box-sizing: border-box; padding: 32px 40px; display: flex; flex-direction: column; gap: 18px;">
+    <h1 style="margin: 0; font-family: Fredoka, Nunito, system-ui, sans-serif; font-size: 30px; line-height: 36px; font-weight: 600;">Letters</h1>
+    <p style="margin: 0; font-size: 15px; line-height: 22px; color: #5a6472;">The other sections of this screen stay as they are; this is the new one.</p>
+
+    <section style="box-sizing: border-box; background: #ffffff; border: 1px solid #d3d9e0; border-radius: 16px; padding: 20px 24px; display: flex; flex-direction: column; gap: 12px;">
+      <h2 style="margin: 0; font-family: Fredoka, Nunito, system-ui, sans-serif; font-size: 20px; line-height: 28px; font-weight: 600;">Less help as a letter is learned</h2>
+      <p style="margin: 0; font-size: 15px; line-height: 22px; color: #5a6472;">After 3 finishes without help the road gets thinner; after 5, only the start dots show; then the kid also draws the letter freehand beside a small copy. Needing help brings the road back a step. Each letter fades on its own.</p>
+      <div style="display: flex; flex-direction: column; gap: 6px;">
+        <sc-for list="{{rows}}" as="r" hint-placeholder-count="3">
+          <div style="display: flex; align-items: center; gap: 16px; height: 56px;">
+            <span aria-hidden="true" style="{{r.badge}}"><svg width="24" height="24" viewBox="0 0 48 48" fill="#ffffff" stroke="#23201c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{r.icon}}"></path></svg></span>
+            <span style="min-width: 96px; font-weight: 700;">{{r.name}}</span>
+            <label style="display: flex; align-items: center; gap: 12px;">
+              <input type="checkbox" role="switch" checked="{{r.on}}" onChange="{{r.toggle}}" aria-label="{{r.switchLabel}}" style="{{r.switchStyle}}">
+              <span>{{r.state}}</span>
+            </label>
+            <span style="margin-left: auto; font-size: 15px; color: #5a6472;">{{r.summary}}</span>
+          </div>
+        </sc-for>
+      </div>
+      <div style="display: flex; gap: 12px;">
+        <button style="box-sizing: border-box; height: 44px; padding: 0 18px; border-radius: 12px; border: 2px solid #23201c; background: #ffffff; font-family: inherit; font-size: 16px; color: #23201c;">Bring back the full road for every letter…</button>
+      </div>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { on: [true, true, false] };
+  }
+  renderVals() {
+    const INK = '#23201c';
+    const kids = [
+      { name: '[Name]', color: '#ff9f1c', icon: 'M24 4l6 13 14 1.500-10.500 9.500L36.500 42 24 34.500 11.500 42l3-14L4 18.500 18 17z', summary: '4 letters thinner, 2 start dots only, 1 drawn freehand' },
+      { name: '[Name]', color: '#9b5de5', icon: 'M24 41S6 30 6 17a9 9 0 0 1 18-2 9 9 0 0 1 18 2c0 13-18 24-18 24z', summary: '1 letter thinner' },
+      { name: 'Moon', color: '#12b5b0', icon: 'M30 6a18 18 0 1 0 12 24A14 14 0 0 1 30 6z', summary: 'Always the full road' }
+    ];
+    const sw = (on) => 'appearance: none; -webkit-appearance: none; margin: 0; flex-shrink: 0; width: 56px; height: 32px; border-radius: 16px; background: ' + (on ? 'radial-gradient(circle at 40px 16px, #ffffff 11px, transparent 12px) #2457d6' : 'radial-gradient(circle at 16px 16px, #ffffff 11px, transparent 12px) #8a94a3') + ';';
+    const s = this.state;
+    const rows = kids.map((k, i) => ({
+      name: k.name, icon: k.icon,
+      badge: 'box-sizing: border-box; width: 44px; height: 44px; border-radius: 50%; border: 3px solid ' + INK + '; background: ' + k.color + '; display: flex; align-items: center; justify-content: center; flex-shrink: 0;',
+      on: s.on[i],
+      state: s.on[i] ? 'Fades' : 'Off',
+      switchLabel: 'Less help as a letter is learned, for ' + k.name,
+      switchStyle: sw(s.on[i]),
+      summary: s.on[i] ? k.summary : 'Always the full road',
+      toggle: () => { const o = s.on.slice(); o[i] = !o[i]; this.setState({ on: o }); }
+    }));
+    return { rows };
+  }
+}
+</script>
+</body>
+</html>
