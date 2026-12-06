@@ -2,6 +2,8 @@
 // (ADR 0011), in the Crayon Box look (ADR 0016). Each is an SVG on a 448 x 248 grid that covers the tile whatever
 // its shape (the sides are cropped on a narrower tile), so nothing that matters sits at the far left or right.
 
+import { glyph, pathData } from '../games/letters/glyphs';
+
 const INK = '#23201c';
 const W = 448, H = 248;
 
@@ -199,4 +201,23 @@ export const tiles = {
         `<g transform="translate(170 128)"><circle r="112" fill="#c98f5a" stroke="${INK}" stroke-width="6"/><g transform="scale(0.37)">${pizza()}</g></g>` +
         `<g transform="translate(288 62) scale(0.9)">${cupcake}</g>`,
     ),
+  /** Typing (ADR 0050): the word S U N half typed into its boxes, above two rows of keys with the next one glowing. */
+  typing: () => {
+    const letter = (ch: string, x: number, y: number, s: number, faint = false) => {
+      const paths = glyph(ch).strokes.map((st) => `<path d="${pathData(st)}"/>`).join('');
+      return `<g transform="translate(${x} ${y}) scale(${s})" fill="none" stroke="${faint ? '#c9bba5' : INK}" stroke-width="13">${paths}</g>`;
+    };
+    const box = (x: number, fill: string, dashed = false) =>
+      `<rect x="${x}" y="22" width="68" height="68" rx="16" fill="${fill}" stroke="${INK}" stroke-width="5"${dashed ? ' stroke-dasharray="10 8"' : ''}/>`;
+    const key = (x: number, y: number, ch: string, next = false) =>
+      `<rect x="${x}" y="${y}" width="58" height="52" rx="12" fill="${next ? '#e4f6ea' : '#ffffff'}" stroke="${next ? '#2fa35f' : INK}" stroke-width="${next ? 8 : 5}"/>` +
+      letter(ch, x + 17, y + 9, 0.24);
+    return scene(
+      `<rect width="${W}" height="${H}" fill="#fffaf0"/>` +
+        box(110, '#ff9f1c') + box(190, '#ff9f1c') + box(270, '#ffffff', true) +
+        letter('S', 125, 30, 0.38) + letter('U', 205, 30, 0.38) + letter('N', 285, 30, 0.38, true) +
+        [...'QWERTY'].map((c, i) => key(38 + i * 68, 118, c)).join('') +
+        [...'BVCNM'].map((c, i) => key(72 + i * 68, 182, c, c === 'N')).join(''),
+    );
+  },
 } as const;

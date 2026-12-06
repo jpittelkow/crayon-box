@@ -107,6 +107,11 @@ export interface GameContext {
   exitToHome(): void;
   /** The kid's photo, when a parent gave them one (ADR 0018): for a game that shows it (Letters' "My name"). */
   photo?(): Promise<Blob | undefined>;
+  /**
+   * Another game's storage, for a game that shares its data: Typing reads Letters' family words, name recordings and
+   * voice settings (ADR 0050). Optional for test doubles.
+   */
+  gameStorage?(id: string): GameStorage;
   /** Present in the Windows app only. */
   finished?: FinishedPictures;
   /** Present in the Windows app only (and on the dev server with `?fake-maps`). */

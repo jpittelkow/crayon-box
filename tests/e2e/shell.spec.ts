@@ -7,7 +7,7 @@ test('Back on the home screen goes to the kid picker, from every game', async ({
   // Every game shows by default (ADR 0045).
   await page.goto('/');
 
-  for (const game of ['Coloring', 'Letters', 'Driving', 'Kitchen']) {
+  for (const game of ['Coloring', 'Letters', 'Driving', 'Kitchen', 'Typing']) {
     await page.getByRole('button', { name: 'Star kid' }).tap();
     await expect(page.locator('[data-screen="home"]')).toBeVisible();
     await page.getByRole('button', { name: game, exact: true }).tap();

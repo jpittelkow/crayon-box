@@ -1,0 +1,185 @@
+/* Typing (ADR 0050): the word at the top (its picture and a row of boxes), big keys below. Back is top-left. */
+.typing-screen {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  container-type: size;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 40px 0 28px;
+}
+.typing-corner {
+  position: absolute;
+  top: var(--space-6);
+  left: var(--space-6);
+  z-index: 3;
+}
+.typing-word {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 36px;
+  height: var(--word-h, 370px);
+  max-width: calc(100cqw - 2 * 150px);
+}
+.typing-screen[data-keys='abc'] {
+  --word-h: 260px;
+  --key: 104px;
+}
+.typing-picture {
+  position: relative;
+  box-sizing: border-box;
+  flex: none;
+  width: calc(var(--word-h, 370px) * 0.68);
+  aspect-ratio: 1;
+  padding: 14px;
+  border-radius: 32px;
+  border: 5px solid var(--ink);
+  background: var(--paper);
+  box-shadow: 0 6px 0 var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.typing-picture img {
+  position: static;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+.typing-picture .words-avatar {
+  height: 90%;
+}
+.typing-picture svg {
+  width: 100%;
+  height: 100%;
+}
+.typing-done-star {
+  width: 96px;
+  height: 96px;
+  right: -30px;
+  top: -30px;
+  border-width: 5px;
+  background: var(--crayon-yellow);
+  box-shadow: 0 6px 0 var(--ink);
+  transform: rotate(-12deg);
+}
+.typing-boxes {
+  --box: min(calc(var(--word-h, 370px) * 0.55), calc((100cqw - 600px) / var(--n)));
+  display: flex;
+  gap: 14px;
+}
+.typing-box {
+  box-sizing: border-box;
+  width: var(--box);
+  height: var(--box);
+  padding: 8%;
+  border-radius: 28px;
+  border: 5px solid var(--ink);
+  background: var(--paper);
+  box-shadow: 0 6px 0 var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: scale 0.2s, background-color 0.2s;
+}
+.typing-box svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.typing-gap {
+  width: calc(var(--box) / 2);
+}
+/* The next box: dashed, pulsing, its letter faint. */
+.typing-box.is-next {
+  border-style: dashed;
+  animation: ty-pulse 1.2s ease-in-out infinite;
+}
+.typing-box.is-next svg {
+  stroke: #c9bba5;
+}
+.typing-box.is-in {
+  background: var(--kid-paint);
+}
+.typing-box.is-lit {
+  background: var(--crayon-yellow);
+  scale: 1.1;
+}
+/* The word typed: the keys step back while it is said. */
+.typing-screen.is-typed .typing-keys {
+  opacity: 0.35;
+  pointer-events: none;
+}
+.typing-keys {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  transition: opacity 0.3s;
+}
+.typing-key-row {
+  display: flex;
+  gap: 14px;
+}
+.typing-key.cb-paper {
+  width: var(--key, 96px);
+  height: var(--key, 96px);
+  padding: 16px;
+  border-radius: 22px;
+  box-shadow: 0 6px 0 var(--ink);
+  background: var(--paper);
+  touch-action: manipulation;
+}
+.typing-key.cb-paper svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.typing-key.is-next {
+  background: #e4f6ea;
+  animation: ty-glow 1.2s ease-in-out infinite;
+}
+.typing-key.is-pressed {
+  translate: 0 4px;
+  box-shadow: 0 2px 0 var(--ink);
+}
+.typing-next.cb-action {
+  position: absolute;
+  right: 40px;
+  top: 50%;
+  margin-top: -76px;
+  width: 152px;
+  height: 152px;
+  border-radius: 48px;
+  background: var(--crayon-yellow);
+  animation: ty-pulse 1.2s ease-in-out infinite;
+}
+@keyframes ty-pulse {
+  50% {
+    scale: 1.06;
+  }
+}
+@keyframes ty-glow {
+  0%,
+  100% {
+    box-shadow: 0 6px 0 var(--ink), 0 0 0 6px #2fa35f;
+  }
+  50% {
+    box-shadow: 0 6px 0 var(--ink), 0 0 0 12px #2fa35f;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .typing-box.is-next,
+  .typing-key.is-next,
+  .typing-next.cb-action {
+    animation: none;
+  }
+  .typing-key.is-next {
+    box-shadow: 0 6px 0 var(--ink), 0 0 0 8px #2fa35f;
+  }
+}

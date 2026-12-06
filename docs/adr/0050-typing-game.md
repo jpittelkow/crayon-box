@@ -1,6 +1,7 @@
 # 0050. Typing: see a word, type it
 
-- Status: Proposed (2026-12-06). Waits on the owner's review of the mockups and the choices below.
+- Status: Accepted (2026-12-06). The owner took every recommendation in the [table below](#decisions-for-the-owner)
+  (T1 to T9) after seeing the mockups.
 - Date: 2026-12-06
 - Mockups: boards 40 to 44 on the mockup canvas (linked from the [ADR index](README.md)); their source is in
   [docs/design/mockups](../design/mockups/project/) (boards 41 and 42 are written by `make-typing-boards.py` there)
@@ -18,7 +19,7 @@ parent's recording of it, family words, the 24 short words with their pictures a
 one per letter, and the slow word with each box lighting. Every narrator line it needs (letter names, the 24 words,
 their slow takes, praise) already ships, which matters because the narrator's voice retires on 2026-12-31.
 
-## Decision (proposed)
+## Decision
 ### Where it lives
 - **Its own game, Typing**, with its own home tile (board 40): a row of letter boxes being filled above a few keys,
   one glowing. Five games put the home screen back to tiles three across (ADR 0047 already allows for it).
@@ -42,7 +43,7 @@ everyone: Sounds, and **Any key types** (off by default) for free play, where wh
 and family words stay set on the Letters screen and are shared.
 
 ## Decisions for the owner
-| # | Decision | Options | Recommended |
+| # | Decision | Options | Decided (owner, 2026-12-06) |
 |---|---|---|---|
 | T1 | Its own game, or a fourth tile inside Letters | own game · inside Letters | **own game** (the owner called it a new app) |
 | T2 | Keys on the screen | keyboard order (board 41) · ABC order (board 42) · a parent picks per kid | **a parent picks, keyboard order by default**: it matches the laptop's keys |
@@ -53,6 +54,16 @@ and family words stay set on the Letters screen and are shared.
 | T7 | Capitals or small letters | per kid, capitals first · follow Letters' sets | **per kid, capitals first** |
 | T8 | Narrator lines | none new (reuse what ships) · a few new ones ("Type it!") made before 2026-12-31 | **none new** |
 | T9 | Stars | Typing's own word stars · shared with writing words | **its own** |
+
+## Built (2026-12-06)
+- `src/games/typing/`: `store.ts` (prefs, settings, stars, the key rules), `game.ts` (the word screen),
+  `parentSection.ts` (board 44), `entry.ts` and the home tile in `src/ui/tiles.ts`.
+- The words, names, family words and recordings are read from Letters' storage through a new
+  `GameContext.gameStorage(id)`; Typing writes only its own files (`games/typing/`).
+- Narration reuses what ships: the word (or the parent's recording) as it opens, each key's letter, the slow word
+  as the boxes light, then praise. Letters' "write" lead-ins are not used. No new lines (T8).
+- Tests: `src/games/typing/typing.test.ts` and `tests/e2e/typing.spec.ts`; the home-screen tests now expect five
+  tiles, three across.
 
 ## Consequences
 - A fifth game: the home screen goes back to three tiles across, so the five pictures are cropped at the sides.
