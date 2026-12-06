@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Typing settings</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&amp;family=Fredoka:wght@500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#2457d6}a:hover{color:#1a3f9e}
+</style>
+</helmet>
+<div style="width: 1280px; height: 860px; box-sizing: border-box; display: flex; background: #f1f3f6; font-family: 'Atkinson Hyperlegible', 'Segoe UI', system-ui, sans-serif; font-size: 17px; line-height: 26px; color: #23201c;">
+  <nav aria-label="Parent area" style="box-sizing: border-box; width: 264px; flex-shrink: 0; padding: 28px 16px 20px; background: #1d2733; color: #ffffff; display: flex; flex-direction: column; gap: 4px;">
+    <div style="padding: 0 14px 20px; font-family: Fredoka, Nunito, system-ui, sans-serif; font-size: 22px; line-height: 28px; font-weight: 600;">Parent area</div>
+    <a href="Parent.dc.html" style="box-sizing: border-box; display: flex; align-items: center; height: 52px; padding: 0 14px; border-radius: 12px; text-decoration: none; font-size: 17px; color: #ffffff;">Settings</a>
+    <a href="Pictures.dc.html" style="box-sizing: border-box; display: flex; align-items: center; height: 52px; padding: 0 14px; border-radius: 12px; text-decoration: none; font-size: 17px; color: #ffffff;">Pictures</a>
+    <a href="DrivingParent.dc.html" style="box-sizing: border-box; display: flex; align-items: center; height: 52px; padding: 0 14px; border-radius: 12px; text-decoration: none; font-size: 17px; color: #ffffff;">Driving</a>
+    <a href="LettersParent.dc.html" style="box-sizing: border-box; display: flex; align-items: center; height: 52px; padding: 0 14px; border-radius: 12px; text-decoration: none; font-size: 17px; color: #ffffff;">Letters</a>
+    <a href="KitchenParent.dc.html" style="box-sizing: border-box; display: flex; align-items: center; height: 52px; padding: 0 14px; border-radius: 12px; text-decoration: none; font-size: 17px; color: #ffffff;">Kitchen</a>
+    <a href="TypingParent.dc.html" aria-current="page" style="box-sizing: border-box; display: flex; align-items: center; height: 52px; padding: 0 14px; border-radius: 12px; text-decoration: none; font-size: 17px; background: #ffffff; color: #23201c; font-weight: 700;">Typing</a>
+    <div style="flex-grow: 1;"></div>
+    <a href="Who.dc.html" style="box-sizing: border-box; display: flex; align-items: center; height: 52px; padding: 0 14px; border-radius: 12px; text-decoration: none; font-size: 17px; justify-content: center; background: #2457d6; color: #ffffff; font-weight: 700;">Back to the kids</a>
+  </nav>
+  <main style="flex-grow: 1; min-width: 0; box-sizing: border-box; padding: 32px 40px; display: flex; flex-direction: column; gap: 18px;">
+    <h1 style="margin: 0; font-family: Fredoka, Nunito, system-ui, sans-serif; font-size: 30px; line-height: 36px; font-weight: 600;">Typing</h1>
+    <p style="margin: 0; font-size: 15px; line-height: 22px; color: #5a6472;">A word shows with a row of boxes and the kid types it, one letter at a time, on the screen's keys or the laptop's keyboard. Turn it on or off for the kids under Settings, Games.</p>
+
+    <section style="box-sizing: border-box; background: #ffffff; border: 1px solid #d3d9e0; border-radius: 16px; padding: 20px 24px; display: flex; flex-direction: column; gap: 12px;">
+      <h2 style="margin: 0; font-family: Fredoka, Nunito, system-ui, sans-serif; font-size: 20px; line-height: 28px; font-weight: 600;">The keys each kid sees</h2>
+      <p style="margin: 0; font-size: 15px; line-height: 22px; color: #5a6472;">ABC: the letters in order, bigger keys. Keyboard: the same rows as the laptop's keys, so a real keyboard is easier later. The next key can glow until the kid knows the way round.</p>
+      <div style="display: flex; flex-direction: column; gap: 6px;">
+        <sc-for list="{{rows}}" as="r" hint-placeholder-count="3">
+          <div style="display: flex; align-items: center; gap: 16px; height: 56px;">
+            <span aria-hidden="true" style="{{r.badge}}"><svg width="24" height="24" viewBox="0 0 48 48" fill="#ffffff" stroke="#23201c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{r.icon}}"></path></svg></span>
+            <span style="min-width: 96px; font-weight: 700;">{{r.name}}</span>
+            <div role="group" aria-label="{{r.layoutLabel}}" style="display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: #f1f3f6;">
+              <button aria-pressed="{{r.abcOn}}" onClick="{{r.pickAbc}}" style="{{r.abcStyle}}">ABC</button>
+              <button aria-pressed="{{r.qwertyOn}}" onClick="{{r.pickQwerty}}" style="{{r.qwertyStyle}}">Keyboard</button>
+            </div>
+            <div role="group" aria-label="{{r.caseLabel}}" style="display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: #f1f3f6;">
+              <button aria-pressed="{{r.capsOn}}" onClick="{{r.pickCaps}}" style="{{r.capsStyle}}">A B C</button>
+              <button aria-pressed="{{r.smallOn}}" onClick="{{r.pickSmall}}" style="{{r.smallStyle}}">a b c</button>
+            </div>
+            <label style="margin-left: auto; display: flex; align-items: center; gap: 12px;">
+              <input type="checkbox" role="switch" checked="{{r.glow}}" onChange="{{r.toggleGlow}}" aria-label="{{r.glowLabel}}" style="{{r.glowStyle}}">
+              <span>Next key glows</span>
+            </label>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+
+    <section style="box-sizing: border-box; background: #ffffff; border: 1px solid #d3d9e0; border-radius: 16px; padding: 20px 24px; display: flex; flex-direction: column; gap: 10px;">
+      <h2 style="margin: 0; font-family: Fredoka, Nunito, system-ui, sans-serif; font-size: 20px; line-height: 28px; font-weight: 600;">Words</h2>
+      <p style="margin: 0; font-size: 15px; line-height: 22px; color: #5a6472;">The same words as writing words in Letters: each kid's own name first, then the family words, then the 24 short words with their pictures. Names and family words are set on the Letters screen; recordings play here too.</p>
+      <a href="LettersParent.dc.html" style="font-size: 16px;">Change names and family words on the Letters screen</a>
+    </section>
+
+    <section style="box-sizing: border-box; background: #ffffff; border: 1px solid #d3d9e0; border-radius: 16px; padding: 16px 24px; display: flex; flex-direction: column; gap: 12px;">
+      <label style="display: flex; align-items: center; gap: 14px;"><input type="checkbox" role="switch" checked="checked" style="appearance: none; -webkit-appearance: none; margin: 0; flex-shrink: 0; width: 56px; height: 32px; border-radius: 16px; background: radial-gradient(circle at 40px 16px, #ffffff 11px, transparent 12px) #2457d6;"><span style="display: flex; flex-direction: column;"><span>Sounds</span><span style="font-size: 15px; line-height: 22px; color: #5a6472;">Each key says its letter. The word is said as it opens, slowly when it is typed, and a word of praise.</span></span></label>
+      <label style="display: flex; align-items: center; gap: 14px;"><input type="checkbox" role="switch" style="appearance: none; -webkit-appearance: none; margin: 0; flex-shrink: 0; width: 56px; height: 32px; border-radius: 16px; background: radial-gradient(circle at 16px 16px, #ffffff 11px, transparent 12px) #8a94a3;"><span style="display: flex; flex-direction: column;"><span>Any key types</span><span style="font-size: 15px; line-height: 22px; color: #5a6472;">Off: only the right key goes into the box; another key just says its letter. On: whatever is pressed goes in, for free play.</span></span></label>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":860}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { qwerty: [true, false, false], small: [false, false, false], glow: [true, true, true] };
+  }
+  renderVals() {
+    const INK = '#23201c';
+    const kids = [
+      { name: '[Name]', color: '#ff9f1c', icon: 'M24 4l6 13 14 1.500-10.500 9.500L36.500 42 24 34.500 11.500 42l3-14L4 18.500 18 17z' },
+      { name: '[Name]', color: '#9b5de5', icon: 'M24 41S6 30 6 17a9 9 0 0 1 18-2 9 9 0 0 1 18 2c0 13-18 24-18 24z' },
+      { name: 'Moon', color: '#12b5b0', icon: 'M30 6a18 18 0 1 0 12 24A14 14 0 0 1 30 6z' }
+    ];
+    const seg = (on) => 'box-sizing: border-box; height: 44px; padding: 0 16px; border-radius: 9px; border: 0; font-family: inherit; font-size: 16px; color: ' + INK + '; background: ' + (on ? '#ffffff' : 'transparent') + '; font-weight: ' + (on ? '700' : '400') + '; box-shadow: ' + (on ? '0 0 0 2px ' + INK : 'none') + ';';
+    const sw = (on) => 'appearance: none; -webkit-appearance: none; margin: 0; flex-shrink: 0; width: 56px; height: 32px; border-radius: 16px; background: ' + (on ? 'radial-gradient(circle at 40px 16px, #ffffff 11px, transparent 12px) #2457d6' : 'radial-gradient(circle at 16px 16px, #ffffff 11px, transparent 12px) #8a94a3') + ';';
+    const s = this.state;
+    const set = (key, i, v) => { const a = s[key].slice(); a[i] = v; this.setState({ [key]: a }); };
+    const rows = kids.map((k, i) => ({
+      name: k.name, icon: k.icon,
+      badge: 'box-sizing: border-box; width: 44px; height: 44px; border-radius: 50%; border: 3px solid ' + INK + '; background: ' + k.color + '; display: flex; align-items: center; justify-content: center; flex-shrink: 0;',
+      layoutLabel: 'Keys for ' + k.name, caseLabel: 'Capitals or small letters for ' + k.name, glowLabel: 'Next key glows for ' + k.name,
+      abcOn: s.qwerty[i] ? 'false' : 'true', qwertyOn: s.qwerty[i] ? 'true' : 'false',
+      abcStyle: seg(!s.qwerty[i]), qwertyStyle: seg(s.qwerty[i]),
+      pickAbc: () => set('qwerty', i, false), pickQwerty: () => set('qwerty', i, true),
+      capsOn: s.small[i] ? 'false' : 'true', smallOn: s.small[i] ? 'true' : 'false',
+      capsStyle: seg(!s.small[i]), smallStyle: seg(s.small[i]),
+      pickCaps: () => set('small', i, false), pickSmall: () => set('small', i, true),
+      glow: s.glow[i], glowStyle: sw(s.glow[i]), toggleGlow: () => set('glow', i, !s.glow[i])
+    }));
+    return { rows };
+  }
+}
+</script>
+</body>
+</html>
