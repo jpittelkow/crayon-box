@@ -79,6 +79,18 @@ All five items of the old section 4 are built: [ADR 0041](adr/0041-driving-targe
   and a few neighbours'. Built only in the private folder, never committed ([privacy rule](../CLAUDE.md)); it
   loads through the maps folder (ADR 0043). Needs a short design first: where the data comes from.
 
+## 7. A Linux version (asked 2026-11-21, not yet placed in the order)
+For a touch laptop or PC. [ADR 0046](adr/0046-linux-version.md) (Proposed), [linux-plan.md](linux-plan.md) with
+the owner's choices L1 to L10. A trial build ran on 2026-11-21 (`spikes/linux-trial/`): the app builds and runs
+under WebKitGTK.
+- **Phase A is built** on the branch `linux/phase-a` (2026-11-21): the faults the trial found are fixed, the Linux
+  bundle settings are in, and CI has a `linux-appimage` job with a smoke run beside `windows-installer`. Checked
+  in WSL, and **the job passes on GitHub** (pull request #77, 2026-11-22: all seven smoke checks, a 98 MB AppImage).
+- **Phase B, the gate (next, the owner):** try the AppImage from that pull request's run on the real laptop: the
+  driving game's speed, touch, pen, sound. Go or no-go for everything after it.
+- Then: what differs in the app (C), the kids' session and the Linux setup guide (D), releases and in-app updates
+  from GitHub as on Windows (E), and the first Linux release with its checklist (F).
+
 ## Parked (not planned)
 - iPad version ([ADR 0030](adr/0030-ipad-home-screen-web-app.md), a draft kept for later).
 - Printing and export (ADR 0010, Deferred).
