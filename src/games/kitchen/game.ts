@@ -10,6 +10,7 @@ import { optionSvg } from './look/art';
 import { CupcakeLook } from './look/cupcake';
 import { drawPiece, seeded, type Look, type View } from './look/kit';
 import { PizzaLook } from './look/pizza';
+import { gestureFor, IDLE_MS, type Gesture } from './make/hint';
 import { fresh, stepOf, untouched, type Made, type Placed, type Pt } from './make/made';
 import { cook, doneEnough, next, pick, pour, progress, sample, touch } from './make/verbs';
 import { railOf, type Recipe, type Step } from './recipe';
@@ -162,6 +163,14 @@ type Fx =
 
 const CRUMB_COLOURS = ['#e2a85c', '#ffcf5a', '#e2a85c', '#c92a20'];
 
+/** The idle hand: a white pointing hand in the ink outline. Its fingertip is at HAND_TIP in its own box. */
+const HAND_TIP = { x: 37, y: 9 };
+const HAND_SVG =
+  '<svg width="120" height="143" viewBox="0 0 84 100" fill="#ffffff" stroke="#23201c" stroke-width="5" ' +
+  'stroke-linecap="round" stroke-linejoin="round"><path d="M18 50V14a8 8 0 0 1 16 0v30l4-2a7 7 0 0 1 10 3' +
+  'l2-1a7 7 0 0 1 10 4l2-1a7 7 0 0 1 10 5v18c0 14-10 24-26 24h-6c-10 0-16-4-22-12L6 62a7 7 0 0 1 11-9z"/>' +
+  '<path d="M34 44v14M48 46v12M60 50v8" fill="none" stroke-width="4"/></svg>';
+
 /** The counter: one thing being made. */
 class Counter {
   private made: Made;
@@ -195,6 +204,10 @@ class Counter {
   private lastSprinkleSound = 0;
   /** The dough's flatness as shown; it eases toward the saved number. */
   private flat = 0;
+  /** The idle hand (ADR 0044): its timer, whether it has shown on this step, and the hand while it shows. */
+  private idle: ReturnType<typeof setTimeout> | undefined;
+  private hinted = false;
+  private hand: HTMLElement | undefined;
 
   constructor(
     private readonly root: HTMLElement,
@@ -237,6 +250,7 @@ class Counter {
     cancelAnimationFrame(this.frame);
     clearInterval(this.ticker);
     clearTimeout(this.still);
+    clearTimeout(this.idle);
     for (const t of this.timers) clearTimeout(t);
     this.timers.clear();
     this.resize?.disconnect();
@@ -276,6 +290,11 @@ class Counter {
     this.nextButton = nextButton;
     this.root.replaceChildren(screen);
 
+    // Any touch on the screen (the thing, the rail, next) puts the hand away and starts the wait again.
+    screen.addEventListener('pointerdown', () => {
+      this.hideHand();
+      this.armIdle();
+    }, { capture: true });
     canvas.addEventListener('pointerdown', (e) => this.down(e));
     canvas.addEventListener('pointermove', (e) => this.move(e));
     for (const type of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) canvas.addEventListener(type, (e) => this.up(e));
@@ -332,7 +351,103 @@ class Counter {
     }
     // The step's line, and before a new thing's first step the recipe's own ("Let's make a pizza!").
     if (!cooked) this.voice?.tip([untouched(this.made) ? this.recipe.sayStart : undefined, step.say]);
+    this.hideHand();
+    this.hinted = false;
+    this.armIdle();
     this.show();
+  }
+
+  // ---- The idle hand ----
+
+  /** Starts the wait for the hand again: it shows once a step, after IDLE_MS with no touch. */
+  private armIdle(): void {
+    clearTimeout(this.idle);
+    if (this.hinted || this.stopped) return;
+    this.idle = setTimeout(() => this.showHand(), IDLE_MS);
+  }
+
+  private showHand(): void {
+    if (this.stopped || this.busy || this.hinted || this.fingers.size) return;
+    const gesture = gestureFor(this.recipe, this.step);
+    if (!gesture) return;
+    const path = this.handPath(gesture);
+    if (!path.length) return;
+    this.hinted = true;
+    const hand = el('div', 'kitchen-hand', { 'aria-hidden': 'true' });
+    hand.innerHTML = HAND_SVG;
+    this.screen.append(hand);
+    this.hand = hand;
+    this.screen.dataset.hint = gesture.kind;
+    const place = (p: Pt, down: boolean) => `translate(${p.x - HAND_TIP.x}px, ${p.y - HAND_TIP.y}px) scale(${down ? 0.88 : 1})`;
+    const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    let frames: Keyframe[];
+    let ms: number;
+    if (still) {
+      // Motion reduced: the hand just shows where to touch, for a moment.
+      const spot = path.at(gesture.kind === 'rail' ? -1 : 0)!;
+      frames = [{ transform: place(spot, false), opacity: 1 }, { transform: place(spot, false), opacity: 1 }];
+      ms = 2500;
+    } else if (gesture.kind === 'rub') {
+      frames = [{ transform: place(path[0], false), opacity: 0 }, { transform: place(path[0], true), opacity: 1 }];
+      for (const p of path.slice(1)) frames.push({ transform: place(p, true), opacity: 1 });
+      frames.push({ transform: place(path.at(-1)!, false), opacity: 0 });
+      ms = 800 + 550 * path.length;
+    } else if (gesture.kind === 'hold') {
+      frames = [
+        { transform: place(path[0], false), opacity: 0, offset: 0 },
+        { transform: place(path[0], true), opacity: 1, offset: 0.15 },
+        { transform: place(path[0], true), opacity: 1, offset: 0.85 },
+        { transform: place(path[0], false), opacity: 0, offset: 1 },
+      ];
+      ms = 2800;
+    } else if (gesture.kind === 'rail') {
+      // It slides in from the counter to the button and taps it twice, so the eye follows it there.
+      const [from, to] = path;
+      frames = [
+        { transform: place(from, false), opacity: 0 },
+        { transform: place(from, false), opacity: 1 },
+        { transform: place(to, false), opacity: 1 },
+        { transform: place(to, true), opacity: 1 },
+        { transform: place(to, false), opacity: 1 },
+        { transform: place(to, true), opacity: 1 },
+        { transform: place(to, false), opacity: 1 },
+        { transform: place(to, false), opacity: 0 },
+      ];
+      ms = 3000;
+    } else {
+      // Taps: in, down, up at each point.
+      frames = [{ transform: place(path[0], false), opacity: 0 }];
+      for (const p of path) frames.push({ transform: place(p, false), opacity: 1 }, { transform: place(p, true), opacity: 1 }, { transform: place(p, false), opacity: 1 });
+      frames.push({ transform: place(path.at(-1)!, false), opacity: 0 });
+      ms = 600 + 1000 * path.length;
+    }
+    const run = hand.animate(frames, { duration: ms, easing: 'ease-in-out', fill: 'forwards' });
+    run.onfinish = () => {
+      if (this.hand === hand) this.hideHand();
+    };
+  }
+
+  private hideHand(): void {
+    this.hand?.remove();
+    this.hand = undefined;
+    delete this.screen.dataset.hint;
+  }
+
+  /** Where the fingertip goes, in the screen's own CSS px (the frame may be scaled, ADR 0019). */
+  private handPath(gesture: Gesture): Pt[] {
+    const box = this.screen.getBoundingClientRect();
+    const scale = this.screen.offsetWidth / (box.width || 1);
+    const local = (x: number, y: number): Pt => ({ x: (x - box.left) * scale, y: (y - box.top) * scale });
+    if (gesture.kind === 'rail') {
+      const button = this.rail.querySelectorAll('button')[gesture.option];
+      if (!button) return [];
+      const r = button.getBoundingClientRect();
+      const to = local(r.left + r.width / 2, r.top + r.height / 2);
+      return [{ x: to.x - 220, y: to.y + 120 }, to];
+    }
+    const c = this.canvas.getBoundingClientRect();
+    const middle = local(c.left + c.width / 2, c.top + c.height / 2);
+    return gesture.points.map((p) => ({ x: middle.x + p.x * this.unit, y: middle.y + p.y * this.unit }));
   }
 
   /** What tests and screen readers can see of where things stand; and the next arrow's pulse. */

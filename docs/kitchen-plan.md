@@ -50,6 +50,10 @@ code can come later. So the lines go first, the build after.
 
 ### Step 2. Build (no deadline; in this order)
 1. **The idle hand** (phase C's last part): after 8 s with no touch, a small hand shows the step's movement once.
+   **Built 2026-12-06** on `kitchen/plan-next`: `make/hint.ts` says each verb's movement (taps for press, place
+   and eat; a rub for spread and sprinkle; a hold for pour; for a step that is only a pick, it slides to the
+   second rail button and taps it; nothing in the oven). Once a step; any touch puts it away; with motion
+   reduced it just shows where to touch. Tests: `hint.test.ts` (3) and one browser test.
 2. **The shelf and the parent screen** (phase D): a picture and the data of each thing as it leaves the oven, the
    newest 24 per kid, three across on the start screen under the recipe tiles; a Kitchen parent screen with the
    names setting (always, three times, never) and clearing a kid's shelf.
@@ -194,7 +198,7 @@ The whole pizza, start to finish. Hidden.
   landed on. A line counts as heard when it starts. Names use the coloring game's rule and counter (three times
   per kid, `kids/<id>/names.json` in Kitchen's own storage). The letters game's queue was not shared: it is
   built round letters and a held finger.
-- **The idle hand (not built):** after 8 seconds with no touch, a hand shows the step's movement once.
+- **The idle hand (built 2026-12-06):** after 8 seconds with no touch, a hand shows the step's movement once.
 - **Frame time:** the scene is drawn every frame (about 400 shreds and 80 toppings at most; the oldest are
   dropped quietly); only the eaten pizza is kept on spare canvases. Not yet measured on the laptop: if it is slow
   there, draw what has landed onto a layer once. The reduce-motion check (the next arrow's pulse stops; the rest

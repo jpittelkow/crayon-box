@@ -146,3 +146,15 @@
     animation: none;
   }
 }
+
+/* The idle hand (ADR 0044): it shows the step's movement once after a while with no touch; touches go through it. */
+.kitchen-hand {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 5;
+  pointer-events: none;
+  opacity: 0;
+  transform-origin: 37px 9px;
+  filter: drop-shadow(0 4px 0 rgba(35, 32, 28, 0.25));
+}

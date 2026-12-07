@@ -368,3 +368,31 @@ test('eating it all leaves an empty plate, then a new lump of dough', async ({ p
   await onStep(page, 'dough');
   await expect(counter(page)).toHaveAttribute('data-progress', '0');
 });
+
+test('the idle hand: after a while with no touch it shows the step once; a touch puts it away', async ({ page }) => {
+  // The page's clock is ours, so eight seconds of waiting take no time.
+  await page.clock.install();
+  await openApp(page);
+  await openKitchen(page);
+  await onStep(page, 'dough');
+  const hand = page.locator('.kitchen-hand');
+  await expect(hand).toHaveCount(0);
+
+  // Eight seconds with no touch: the hand pats the dough.
+  await page.clock.fastForward(8_500);
+  await expect(hand).toHaveCount(1);
+  await expect(counter(page)).toHaveAttribute('data-hint', 'tap');
+
+  // A touch puts it away, and on this step it does not come back.
+  const box = (await page.locator('.kitchen-canvas').boundingBox())!;
+  await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+  await expect(hand).toHaveCount(0);
+  await page.clock.fastForward(20_000);
+  await expect(hand).toHaveCount(0);
+
+  // The next step waits again, and shows its own movement: rubbing the sauce on.
+  await next(page);
+  await onStep(page, 'sauce');
+  await page.clock.fastForward(8_500);
+  await expect(counter(page)).toHaveAttribute('data-hint', 'rub');
+});
