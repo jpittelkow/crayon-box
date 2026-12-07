@@ -244,6 +244,30 @@
   box-shadow: 0 8px 0 var(--ink);
   touch-action: none;
 }
+/* ---- Draw it (ADR 0049): the letter small at the side, an empty space beside it ---- */
+.letters-draw-row {
+  display: flex;
+  align-items: center;
+  gap: 40px;
+}
+.letters-model {
+  box-sizing: border-box;
+  width: 200px;
+  aspect-ratio: 120 / 150;
+  padding: 24px;
+  background: var(--paper);
+  border: 5px solid var(--ink);
+  border-radius: 36px;
+  box-shadow: 0 6px 0 var(--ink);
+}
+.letters-draw-card {
+  /* Sized by whichever runs out first: the height, or the width left between the model and the tick. */
+  height: auto;
+  max-width: none;
+  width: min(calc((100cqh - 80px) * 132 / 156), calc(100cqw - 2 * 220px - 200px - 40px));
+  min-width: 0;
+  flex: none;
+}
 .letters-svg {
   display: block;
   width: 100%;

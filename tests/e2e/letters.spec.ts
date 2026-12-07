@@ -657,3 +657,67 @@ test('most of a letter is not enough: dots show what is left, then the kid confi
   await traceAndConfirm(page, 'L');
   await expect(page.getByRole('button', { name: 'Next letter' })).toBeVisible();
 });
+
+// ---- Less help as a letter is learned (ADR 0049) ----
+
+test('a learned letter shows a thinner road, then start dots only, then is drawn freehand (ADR 0049)', async ({ page }) => {
+  await page.goto('/');
+  await seedProgress(page, { demoSeen: true, stars: [], game: [], help: {}, fade: { 'cap-L': 3, 'cap-T': 5 } });
+  await openLetters(page);
+  await page.getByRole('button', { name: 'Practice' }).tap();
+
+  // 3 good finishes: a thinner road, no dotted centre line, the arrows still there.
+  await page.getByRole('button', { name: 'Letter L', exact: true }).tap();
+  await expect(traceScreen(page)).toHaveAttribute('data-fade', '1');
+  await expect(page.locator('.letters-dots')).toHaveCount(0);
+  await expect(page.locator('.letters-arrows [data-stroke]')).toHaveCount(1);
+  await page.getByRole('button', { name: 'Back' }).tap();
+
+  // 5: start dots only, then a draw-it turn.
+  await page.getByRole('button', { name: 'Letter T', exact: true }).tap();
+  await expect(traceScreen(page)).toHaveAttribute('data-fade', '2');
+  await expect(page.locator('.letters-arrows [data-stroke]')).toHaveCount(0);
+  await expect(page.locator('.letters-starts [data-start]')).toHaveCount(2);
+  await expect(page.locator('.letters-outline')).toHaveAttribute('display', 'none');
+  await traceAndConfirm(page, 'T');
+  await page.getByRole('button', { name: 'Next letter' }).tap();
+
+  const draw = page.locator('[data-screen="letters-draw"]');
+  await expect(draw).toHaveAttribute('data-letter', 'T');
+  await expect(page.getByRole('img', { name: 'Letter T to copy' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Done', exact: true })).toHaveCount(0);
+  // Any try counts: a wobbly T, nowhere near the guide's own lines.
+  await drag(page, [
+    [{ x: 10, y: 20 }, { x: 40, y: 24 }, { x: 80, y: 18 }],
+    [{ x: 45, y: 22 }, { x: 50, y: 80 }, { x: 42, y: 130 }],
+  ]);
+  await expect(draw).toHaveAttribute('data-done', 'ready');
+  // Drawing goes on once the tick shows.
+  await drag(page, [[{ x: 20, y: 60 }, { x: 70, y: 64 }]]);
+  await expect(page.locator('.letters-draw-card polyline')).toHaveCount(3);
+  await page.getByRole('button', { name: 'Done', exact: true }).tap();
+  await expect(draw).toHaveAttribute('data-done', 'true');
+  await expect(page.locator('.letters-done-star')).toBeVisible();
+  await page.getByRole('button', { name: 'Next letter' }).tap();
+  await expect(traceScreen(page)).toHaveAttribute('data-letter', 'U');
+});
+
+test('a parent turns fading off for a kid: the full road again, and no draw-it turn (ADR 0049, F9)', async ({ page }) => {
+  await page.goto('/');
+  await seedProgress(page, { demoSeen: true, stars: [], game: [], help: {}, fade: { 'cap-T': 6 } });
+  await openParentArea(page);
+  await page.getByRole('button', { name: 'Letters', exact: true }).click();
+  const row = page.locator('[data-fade="star"]');
+  await expect(row).toContainText('1 start dots only');
+  await row.getByRole('switch').click();
+  await expect(row).toContainText('Always the full road');
+  await page.getByRole('button', { name: 'Back to the kids' }).click();
+
+  await openLetters(page);
+  await page.getByRole('button', { name: 'Practice' }).tap();
+  await page.getByRole('button', { name: 'Letter T', exact: true }).tap();
+  await expect(traceScreen(page)).toHaveAttribute('data-fade', '0');
+  await traceAndConfirm(page, 'T');
+  await page.getByRole('button', { name: 'Next letter' }).tap();
+  await expect(traceScreen(page)).toHaveAttribute('data-letter', 'U');
+});

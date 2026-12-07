@@ -87,7 +87,9 @@ committed (`e89cdd4`); CI has not run on GitHub yet (not pushed).
    teach print letters (Zaner-Bloser). **Built 2026-11-16** under [ADR 0037](../adr/0037-letters-sound-tips-and-how-to.md)
    (Accepted), plan phases B to E: the name on open and a name/sound setting, a drawing sound and stroke chime,
    eight praise words, a hint ladder (`hints.ts`), a first-time how-to on `L`, easy-first game path, and a
-   lines-and-shapes set (PRs #60, #63, #66). Not playtested.
+   lines-and-shapes set (PRs #60, #63, #66). Not playtested. **Phase F built 2026-12-06** under
+   [ADR 0049](../adr/0049-letters-less-help-as-a-letter-is-learned.md) on the branch `letters/fade-and-draw-it`:
+   the road thins after 3 good finishes, start dots only after 5, then a draw-it turn; a parent switch per kid.
    **Writing words** (asked by the owner 2026-11-14), the next level after single letters: researched and
    drafted 2026-11-15 as [ADR 0039](../adr/0039-writing-words.md) (Accepted 2026-11-15 with every recommendation), from
    [research/words-learning.md](../research/words-learning.md). Its 84 narrator lines (`ONLY=words` in
