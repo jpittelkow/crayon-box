@@ -25,8 +25,8 @@ recommended default. On the branch `kitchen/pizza`, not yet committed:
   line as each step opens the first three times, "It's ready!" and one of three endings every time.
 - **Phase F, the cupcake: built 2026-11-21**, with a start screen to pick pizza or cupcake (see phase F).
   Released in 0.11.0.
-- **Left before the kids try it:** the idle hand, the shelf and the parent screen (phase D: until it exists a
-  parent can't change how often names are said), the recipe doc and playtest questions (phase E).
+- **Phase D, the shelf and the parent screen, and the idle hand: built 2026-12-06** (see Step 2 below).
+- **Left before the kids try it:** the playtest questions and the rest of phase E.
 
 ## Next: planned 2026-12-06
 Kitchen is third in the [to-do list](todo.md) (the owner, 2026-12-06). What is built: pizza and cupcake, the start
@@ -56,7 +56,14 @@ code can come later. So the lines go first, the build after.
    reduced it just shows where to touch. Tests: `hint.test.ts` (3) and one browser test.
 2. **The shelf and the parent screen** (phase D): a picture and the data of each thing as it leaves the oven, the
    newest 24 per kid, three across on the start screen under the recipe tiles; a Kitchen parent screen with the
-   names setting (always, three times, never) and clearing a kid's shelf.
+   names setting (always, three times, never) and clearing a kid's shelf. **Built 2026-12-06** on
+   `kitchen/plan-next`: a thing is kept when it reaches the eating (on its plate, so the cupcake has its
+   frosting), as `kids/<id>/shelf/<thing>.json` and a small `.png` (`shelf.ts`). The start screen gets a shelf
+   tile (the newest three on a plank) once something is kept; it opens the shelf, six to a page, five and a
+   "more" tile when there are more, and a tap shows a thing big with sparkles and "Look what you made!" (when
+   that line ships). The parent screen (`parentSection.ts`): saying names, step tips and sounds switches
+   (`settings.json`), and each kid's count with "Clear the shelf". Tests: `shelf.test.ts` (5) and three browser
+   tests.
 3. **Ready for the kids** (phase E): playtest questions, the mockups brought in line with what was built, ADR 0044
    accepted, a release.
 4. **Birthday cake, ice cream, cookie** (phase F), each its own PR by the [recipe doc](recipes/kitchen.md).
@@ -211,6 +218,8 @@ The whole pizza, start to finish. Hidden.
 - The start screen: the recipe tiles (**built 2026-11-21** with the cupcake) and the shelf (three across, two
   down, the sixth tile a "more" arrow).
 - The parent area's Kitchen section: the names setting, clearing a kid's shelf. `forgetKid`.
+- **Built 2026-12-06** (kept on reaching the eating, not at the oven: the cupcake is frosted after it). The shelf
+  is its own screen behind a tile, not a row under the recipe tiles.
 
 ### E. Ready for the kids
 - A recipe doc, [docs/recipes/kitchen.md](recipes/kitchen.md): how to add a thing to make (**written

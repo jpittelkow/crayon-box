@@ -2,7 +2,8 @@
 // start screen, with a tile for each thing to make, and the counter, with the canvas the thing is on, the rail of
 // choices, next and back, the fingers, and the sounds. What a touch does to the thing is in make/verbs.ts (plain
 // rules with unit tests); how each thing looks is under look/.
-import type { GameContext, GameModule } from '../../shell/types';
+import { narratorClip } from '../../shell/soundFiles';
+import type { GameContext, GameModule, Sound } from '../../shell/types';
 import { icons } from '../../ui/icons';
 import { el, kidButton, setPicked } from '../../ui/kid';
 import { NameCounter, loadNamesSetting, type NamesSetting } from '../coloring/names';
@@ -17,16 +18,24 @@ import { railOf, type Recipe, type Step } from './recipe';
 import { CUPCAKE } from './recipes/cupcake';
 import { PIZZA } from './recipes/pizza';
 import { KITCHEN_SOUND_FILES, KITCHEN_SOUNDS, POUR_RATE, SPREAD_RATE } from './sounds';
-import { forgetKid, Making } from './store';
+import { keep, pictureOf, shelfOf, type Kept } from './shelf';
+import { forgetKid, loadSettings, Making, type KitchenSettings } from './store';
 import { KitchenVoice } from './voice';
 import './kitchen.css';
 
 export const kitchenGame: GameModule = {
   mount(root, ctx) {
     const game = new KitchenGame(root, ctx);
-    game.start();
+    void game.start();
     return () => game.unmount();
   },
+  parentSettings: [
+    {
+      id: 'kitchen',
+      title: 'Kitchen',
+      render: async (el, ctx) => (await import('./parentSection')).renderKitchen(el, ctx),
+    },
+  ],
   forgetKid,
 };
 
@@ -43,20 +52,45 @@ type Entry = (typeof RECIPES)[number];
  */
 const TILE_W = 300, TILE_H = 240;
 
-/** A picture of a finished one, drawn by the recipe's own look: what its tile on the start screen shows. */
-function tilePicture(entry: Entry): HTMLCanvasElement {
-  const canvas = el('canvas', 'kitchen-tile-picture');
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  canvas.width = Math.round(TILE_W * dpr);
-  canvas.height = Math.round(TILE_H * dpr);
+/** A thing drawn by its recipe's own look, framed as the start screen's tiles frame it, `w` by `h` CSS px. */
+function drawThing(entry: Entry, made: Made, w: number, h: number, className: string, dpr = Math.min(window.devicePixelRatio || 1, 2)): HTMLCanvasElement {
+  const canvas = el('canvas', className);
+  canvas.width = Math.round(w * dpr);
+  canvas.height = Math.round(h * dpr);
   const c = canvas.getContext('2d');
   if (!c) return canvas;
-  const unit = Math.min(TILE_W, TILE_H) / entry.tile.units;
+  const unit = Math.min(w, h) / entry.tile.units;
   c.setTransform(unit * dpr, 0, 0, unit * dpr, canvas.width / 2, canvas.height / 2 - entry.tile.cy * unit * dpr);
-  const view: View = { time: 0, flat: 1, width: TILE_W / unit, height: TILE_H / unit, held: false, pop: () => 1, bubbles: [] };
-  entry.look().draw(c, entry.recipe, sample(entry.recipe, seeded(7)), view);
+  const view: View = { time: 0, flat: 1, width: w / unit, height: h / unit, held: false, pop: () => 1, bubbles: [] };
+  entry.look().draw(c, entry.recipe, made, view);
   return canvas;
 }
+
+/** A picture of a finished one: what its tile on the start screen shows. */
+function tilePicture(entry: Entry): HTMLCanvasElement {
+  return drawThing(entry, sample(entry.recipe, seeded(7)), TILE_W, TILE_H, 'kitchen-tile-picture');
+}
+
+/** The shelf's small picture of a thing just out of the oven. */
+function shelfPicture(entry: Entry, made: Made): Promise<Blob | null> {
+  const canvas = drawThing(entry, made, TILE_W, TILE_H, 'kitchen-shelf-shot', 1);
+  return new Promise((resolve) => {
+    try {
+      canvas.toBlob((blob) => resolve(blob), 'image/png');
+    } catch {
+      resolve(null);
+    }
+  });
+}
+
+/** Kitchen's sounds and narrator, or silence when a parent turned Kitchen's Sounds off (board 34). */
+function kitchenSound(sound: Sound, on: boolean): Sound {
+  if (on) return sound;
+  return { play: () => {}, effect: () => {}, preload: () => {}, scratch: () => {}, enabled: false };
+}
+
+/** The shelf shows this many tiles a page: three across, two down; the sixth is "more" when there are more. */
+const SHELF_PAGE = 6;
 
 /**
  * The game: the start screen, then the counter for the thing picked. Back on the counter comes back here; back
@@ -65,23 +99,57 @@ function tilePicture(entry: Entry): HTMLCanvasElement {
 class KitchenGame {
   private counter: Counter | undefined;
   private stopped = false;
+  private settings: KitchenSettings = { sounds: true, tips: true };
+  /** The game's context with Kitchen's own Sounds switch applied. */
+  private play!: GameContext;
+  /** Object URLs of the shelf's pictures on screen, let go when the screen changes. */
+  private urls: string[] = [];
+  private said: HTMLAudioElement | null = null;
 
   constructor(
     private readonly root: HTMLElement,
     private readonly ctx: GameContext,
   ) {}
 
-  start(): void {
-    this.showStart();
+  async start(): Promise<void> {
+    this.settings = await loadSettings(this.ctx.storage).catch(() => this.settings);
+    this.play = { ...this.ctx, sound: kitchenSound(this.ctx.sound, this.settings.sounds) };
+    if (!this.stopped) await this.showStart();
   }
 
   async unmount(): Promise<void> {
     this.stopped = true;
+    this.letGo();
     await this.counter?.unmount();
   }
 
-  /** One big tile for each thing to make (three across, ADR 0016 rule 6). */
-  private showStart(): void {
+  /** Before another screen: the pictures' URLs and anything being said. */
+  private letGo(): void {
+    for (const url of this.urls.splice(0)) URL.revokeObjectURL(url);
+    this.said?.pause();
+    this.said = null;
+  }
+
+  private shelf(): Promise<Kept[]> {
+    return shelfOf(this.ctx.storage, this.ctx.kid.id, RECIPES.map((r) => r.recipe)).catch(() => []);
+  }
+
+  /** A shelf picture as an <img>, or nothing when it has none. */
+  private async img(kept: Kept, className: string): Promise<HTMLImageElement | undefined> {
+    const blob = await pictureOf(this.ctx.storage, this.ctx.kid.id, kept.id);
+    if (!blob) return undefined;
+    const url = URL.createObjectURL(blob);
+    this.urls.push(url);
+    const img = el('img', className, { alt: '', draggable: 'false' });
+    img.src = url;
+    return img;
+  }
+
+  /** One big tile for each thing to make (three across, ADR 0016 rule 6), and the shelf's once there is something on it. */
+  private async showStart(): Promise<void> {
+    const shelf = await this.shelf();
+    if (this.stopped) return;
+    this.letGo();
     const screen = el('div', 'kitchen-screen kitchen-start', { 'data-screen': 'kitchen-start' });
     const back = kidButton({ kind: 'action-lg', label: 'Back', html: icons.back(), className: 'kitchen-corner', onTap: () => this.ctx.exitToHome() });
     const row = el('div', 'kitchen-start-row');
@@ -98,21 +166,124 @@ class KitchenGame {
       tile.append(tilePicture(entry));
       row.append(tile);
     }
+    if (shelf.length) {
+      // The shelf's tile: the newest three things made, sitting on a shelf (board 26).
+      const tile = kidButton({
+        kind: 'paper',
+        label: 'The shelf',
+        className: 'kitchen-tile kitchen-shelf-tile',
+        onTap: () => {
+          this.play.sound.play('tap');
+          void this.showShelf(0);
+        },
+      });
+      const shelfPic = el('div', 'kitchen-shelf-pic');
+      const things = el('div', 'kitchen-shelf-things');
+      for (const kept of shelf.slice(0, 3)) {
+        const img = await this.img(kept, 'kitchen-shelf-thing');
+        if (img) things.append(img);
+      }
+      shelfPic.append(things, el('div', 'kitchen-shelf-plank'));
+      tile.append(shelfPic);
+      row.append(tile);
+    }
     screen.append(back, row);
     this.root.replaceChildren(screen);
   }
 
+  /** The shelf (board 33): what this kid made, newest first, three across and two down. */
+  private async showShelf(page: number): Promise<void> {
+    const shelf = await this.shelf();
+    if (this.stopped) return;
+    if (!shelf.length) return this.showStart();
+    this.letGo();
+    const screen = el('div', 'kitchen-screen kitchen-start kitchen-shelf', { 'data-screen': 'kitchen-shelf' });
+    const back = kidButton({ kind: 'action-lg', label: 'Back', html: icons.back(), className: 'kitchen-corner', onTap: () => void this.showStart() });
+    const grid = el('div', 'kitchen-shelf-grid');
+    const more = shelf.length > SHELF_PAGE;
+    const per = more ? SHELF_PAGE - 1 : SHELF_PAGE;
+    const pages = Math.ceil(shelf.length / per);
+    const at = page % pages;
+    for (const kept of shelf.slice(at * per, at * per + per)) {
+      const entry = RECIPES.find((r) => r.recipe.id === kept.recipe)!;
+      const tile = kidButton({
+        kind: 'paper',
+        label: entry.recipe.label,
+        className: 'kitchen-tile kitchen-kept',
+        onTap: () => {
+          this.play.sound.play('tap');
+          this.showBig(kept, at);
+        },
+      });
+      tile.dataset.kept = kept.id;
+      tile.append((await this.img(kept, 'kitchen-kept-picture')) ?? drawThing(entry, kept.made, TILE_W, TILE_H, 'kitchen-kept-picture'));
+      grid.append(tile);
+    }
+    if (more) {
+      grid.append(
+        kidButton({
+          kind: 'paper',
+          label: 'More',
+          html: icons.more(96),
+          className: 'kitchen-tile kitchen-shelf-more',
+          onTap: () => {
+            this.play.sound.play('tap');
+            void this.showShelf(at + 1);
+          },
+        }),
+      );
+    }
+    screen.dataset.page = String(at);
+    screen.append(back, grid);
+    this.root.replaceChildren(screen);
+  }
+
+  /** A thing from the shelf, big (board 49): drawn again from what was made, with "Look what you made!". */
+  private showBig(kept: Kept, page: number): void {
+    this.letGo();
+    const entry = RECIPES.find((r) => r.recipe.id === kept.recipe)!;
+    const screen = el('div', 'kitchen-screen kitchen-big', { 'data-screen': 'kitchen-big', 'data-kept': kept.id });
+    const back = kidButton({ kind: 'action-lg', label: 'Back', html: icons.back(), className: 'kitchen-corner', onTap: () => void this.showShelf(page) });
+    const worktop = el('div', 'kitchen-worktop');
+    screen.append(back, worktop);
+    for (let i = 0; i < 4; i++) worktop.append(el('span', `kitchen-sparkle kitchen-sparkle-${i}`, { 'aria-hidden': 'true' }));
+    this.root.replaceChildren(screen);
+    const w = worktop.clientWidth || 1000, h = worktop.clientHeight || 700;
+    const picture = drawThing(entry, kept.made, w, h, 'kitchen-big-picture');
+    picture.setAttribute('role', 'img');
+    picture.setAttribute('aria-label', entry.recipe.label);
+    worktop.prepend(picture);
+    const clip = narratorClip('cook-look-what-you-made');
+    if (clip && this.play.sound.enabled !== false) {
+      const audio = new Audio(clip);
+      this.said = audio;
+      audio.play().catch(() => undefined);
+    }
+  }
+
   private open(entry: Entry): void {
-    const counter = new Counter(this.root, this.ctx, entry.recipe, entry.look(), () => void this.leave(counter));
+    this.letGo();
+    const counter = new Counter(this.root, this.play, entry.recipe, entry.look(), this.settings, () => void this.leave(counter), (made) =>
+      void this.keepIt(entry, made),
+    );
     this.counter = counter;
     void counter.start();
+  }
+
+  /** Finished: onto the kid's shelf, with its picture (K6). */
+  private async keepIt(entry: Entry, made: Made): Promise<void> {
+    try {
+      await keep(this.ctx.storage, this.ctx.kid.id, made, await shelfPicture(entry, made));
+    } catch (err) {
+      console.error('Could not put it on the shelf', err);
+    }
   }
 
   /** Back on the counter: what is being made is saved first, then the start screen shows. */
   private async leave(counter: Counter): Promise<void> {
     await counter.unmount();
     if (this.counter === counter) this.counter = undefined;
-    if (!this.stopped) this.showStart();
+    if (!this.stopped) await this.showStart();
   }
 }
 
@@ -214,7 +385,10 @@ class Counter {
     private readonly ctx: GameContext,
     private readonly recipe: Recipe,
     private readonly look: Look,
+    private readonly settings: KitchenSettings,
     private readonly onBack: () => void,
+    /** The thing is finished (it reached the eating): it goes on the shelf. */
+    private readonly onFinished: (made: Made) => void,
   ) {
     this.made = fresh(recipe);
   }
@@ -350,7 +524,7 @@ class Counter {
       else this.ctx.sound.effect?.(KITCHEN_SOUNDS.ovenIn);
     }
     // The step's line, and before a new thing's first step the recipe's own ("Let's make a pizza!").
-    if (!cooked) this.voice?.tip([untouched(this.made) ? this.recipe.sayStart : undefined, step.say]);
+    if (!cooked && this.settings.tips) this.voice?.tip([untouched(this.made) ? this.recipe.sayStart : undefined, step.say]);
     this.hideHand();
     this.hinted = false;
     this.armIdle();
@@ -473,8 +647,11 @@ class Counter {
     if (this.busy || this.stopped) return;
     if (byHand) this.ctx.sound.play('tap');
     const before = this.made;
+    const was = this.step;
     this.made = next(this.recipe, this.made, Math.random);
     if (this.made !== before) this.flat = 0; // a new lump of dough
+    // Finished: on its plate and ready to eat, it goes on the shelf as it is (K6).
+    if (this.step.verb === 'eat' && was.verb !== 'eat') this.onFinished(structuredClone(this.made));
     this.making.changed(this.made);
     this.enterStep();
   }
