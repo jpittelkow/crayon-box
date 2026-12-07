@@ -44,8 +44,10 @@ The kids asked for hands-on "make a thing" games; the owner picked a Kitchen gam
   or cupcake, and a [recipe doc](recipes/kitchen.md) for the next one.
 - **Home screen tiles are pictures of the games** (the owner's pick of option B,
   [ADR 0047](adr/0047-home-tiles-are-pictures-of-the-games.md)): built 2026-11-21, released in 0.11.0.
-- Then: the idle hand (the rest of phase C), the shelf and the parent screen (D), and more recipes (F: birthday
-  cake, ice cream, cookie).
+- **Planned 2026-12-06** ([kitchen-plan.md, "Next"](kitchen-plan.md#next-planned-2026-12-06)): lines first,
+  because of the voice: the owner's picks of the 93 takes and the three recipes designed on paper and mocked up by
+  2026-12-13, one last batch of redos and about 12 gap lines by 2026-12-20. Then the build: the idle hand, the shelf
+  and the parent screen, ready for the kids, then birthday cake, ice cream and cookie. Decisions K13 to K20: all taken as recommended (the owner, 2026-12-06).
 
 ## 4. Driving: more vehicles
 - **Six more are built** (2026-11-23, the owner's picks, [ADR 0048](adr/0048-driving-six-more-vehicles-and-a-helicopter-pad.md)):

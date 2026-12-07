@@ -28,6 +28,60 @@ recommended default. On the branch `kitchen/pizza`, not yet committed:
 - **Left before the kids try it:** the idle hand, the shelf and the parent screen (phase D: until it exists a
   parent can't change how often names are said), the recipe doc and playtest questions (phase E).
 
+## Next: planned 2026-12-06
+Kitchen is third in the [to-do list](todo.md) (the owner, 2026-12-06). What is built: pizza and cupcake, the start
+screen, speech and stand-in sounds (0.10.0, 0.11.0). Not built: the idle hand, the shelf, the parent screen, the
+playtest questions, and the three recipes after the cupcake. ADR 0044 is still Proposed.
+
+**The order is set by the voice, not by the code.** Everything the narrator says has to exist by 2026-12-31; the
+code can come later. So the lines go first, the build after.
+
+### Step 1. Lines (by 2026-12-20)
+1. **The owner listens to the 93 Kitchen takes** (and Typing's 30) in `C:\tmp\gen3\audition.html`, picks one take
+   a line, and marks redos. By 2026-12-13.
+2. **The three recipes are designed on paper** (steps, verbs, rail options) and mocked up, so the lines they
+   need are known rather than guessed. By 2026-12-13. Draft below. **Mockups done 2026-12-06:** boards 45 to 49 on
+   the canvas (candles, blowing them out, ice cream scoops, cutting cookies, a thing from the shelf shown big),
+   written by `docs/design/mockups/make-kitchen-boards.py`. The start screen with all five recipes and the shelf
+   were already boards 26 and 33. The batch is in `generate.mjs` as `ONLY=kitchen2` (11 lines).
+3. **One last Kitchen batch** (`ONLY=kitchen2`): the redos and the gap lines below, three takes each. Run
+   2026-12-13; the owner's picks; a redo-only run by 2026-12-20 at the latest. 2026-12-27 is for emergencies.
+
+### Step 2. Build (no deadline; in this order)
+1. **The idle hand** (phase C's last part): after 8 s with no touch, a small hand shows the step's movement once.
+2. **The shelf and the parent screen** (phase D): a picture and the data of each thing as it leaves the oven, the
+   newest 24 per kid, three across on the start screen under the recipe tiles; a Kitchen parent screen with the
+   names setting (always, three times, never) and clearing a kid's shelf.
+3. **Ready for the kids** (phase E): playtest questions, the mockups brought in line with what was built, ADR 0044
+   accepted, a release.
+4. **Birthday cake, ice cream, cookie** (phase F), each its own PR by the [recipe doc](recipes/kitchen.md).
+5. **Sound takes of its own** (pat, squelch, shake, bubbling, oven bell, munch) in place of the stand-ins. Sound
+   effects have no deadline; only the narrator's voice does.
+
+### The next three recipes (draft, for the owner)
+| Recipe | Steps (verb) | New verb | Lines already made | Gap lines |
+|---|---|---|---|---|
+| Birthday cake | pour the batter (`pour`), oven, frosting (`pour`), sprinkles (`sprinkle`), candles: each tap adds one and the narrator counts (`count`), blow them out: a tap on each flame (`count` again, down), eat | `count` | "Let's make a cake!", candles, numbers, "Blow out the candles!", "Happy birthday!", "You made a cake!" | "Make a wish!", "One more candle!" |
+| Ice cream | pick a cone (`choose`), scoop on up to three scoops (`place` on a stack), sauce (`spread`), sprinkles, a cherry (`place`), lick it (`eat`, licks instead of bites) | stacking in `place` | "Let's make an ice cream!", cone, scoop, vanilla, chocolate, strawberry, chocolate sauce, cherry | "Pick a cone.", "Mint.", "Another scoop!", "Lick it!", "Pour the sauce." |
+| Cookie | roll the dough (`press`), cut a shape: the rail has star, heart, circle, square (`choose` then a tap), oven, frosting (`pour`), sprinkles and candy, eat | none | "Let's make a cookie!", "Roll the dough.", "Cut out a shape.", the shape words, star, heart, frosting, sprinkles, candy | "Milk.", "Dunk it!" (if cookies are dunked) |
+
+Lines for any recipe: "Look what you made!" (the shelf), "Pick one." (a rail with nothing picked yet). About 12 gap
+lines in all, plus the redos: a few minutes' run.
+
+### Decisions for the owner (2026-12-06)
+**Decided 2026-12-06:** the owner took every recommendation, K13 to K20.
+
+| # | Decision | Decided (owner, 2026-12-06) |
+|---|---|---|
+| K13 | Order of the three recipes | Birthday cake first (counting is new and the kids know birthdays), then ice cream, then cookie |
+| K14 | Blowing out candles | A tap on each flame. Blowing into the microphone is fun, but needs microphone permission and fails in a noisy room |
+| K15 | Ice cream eating | Licks: each touch takes a small round lick from the top scoop down. Same verb as bites, smaller |
+| K16 | Cookie: dunk in milk at the end | No: one more step for a small payoff. Make "Milk." and "Dunk it!" anyway, as spares |
+| K17 | The gap lines above | Make all of them in the last batch, with any the owner adds |
+| K18 | The shelf | As planned (K6): newest 24 per kid; a tile shows the thing; a tap shows it big, with "Look what you made!" |
+| K19 | Mockups for the three recipes and the shelf | Yes, boards 45 on, before building (the owner's standing rule) |
+| K20 | Kitchen before Driving vehicles | Yes (to-do order, the owner 2026-12-06) |
+
 ## The narrator deadline (read first)
 The narrator's voice retires on **2026-12-31** (ADR 0032; the dates and the reasons to run early are in
 [letters-plan.md](letters-plan.md)). Lines already made keep working; a new line can't be made after that. So

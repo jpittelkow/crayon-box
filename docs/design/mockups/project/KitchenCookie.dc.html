@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Kitchen: cookie, cut out a shape</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#2457d6}a:hover{color:#1a3f9e}
+@keyframes kt-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+@keyframes kt-ring{0%{transform:scale(0.7);opacity:0.5}100%{transform:scale(1.3);opacity:0}}
+@keyframes kt-flick{0%,100%{transform:scale(1,1)}50%{transform:scale(0.9,1.1)}}
+@keyframes kt-drop{0%{transform:translateY(-40px)}60%{transform:translateY(6px)}100%{transform:translateY(0)}}
+@keyframes kt-smoke{0%{transform:translateY(6px);opacity:0}40%{opacity:0.7}100%{transform:translateY(-26px);opacity:0}}
+@keyframes kt-shine{0%,100%{transform:scale(0.8) rotate(0deg)}50%{transform:scale(1.1) rotate(20deg)}}
+.kt-pulse{animation:kt-pulse 1.2s ease-in-out infinite}
+.kt-ring{transform-box:fill-box;transform-origin:center;animation:kt-ring 1.4s ease-out infinite}
+.kt-flick{transform-box:fill-box;transform-origin:50% 100%;animation:kt-flick 0.7s ease-in-out infinite}
+.kt-drop{animation:kt-drop 1.6s ease-out infinite}
+.kt-smoke{animation:kt-smoke 2s ease-in-out infinite}
+.kt-shine{transform-box:fill-box;transform-origin:center;animation:kt-shine 1.6s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce){.kt-pulse,.kt-ring,.kt-flick,.kt-drop,.kt-smoke,.kt-shine{animation:none}}
+</style>
+</helmet>
+<div style="width: 1280px; height: 800px; box-sizing: border-box; background: {{ground}}; position: relative; overflow: hidden;">
+<div style="position: absolute; top: 24px; left: 24px;"><a href="KitchenStart.dc.html" aria-label="Back" style="box-sizing: border-box; border: 5px solid #23201c; padding: 0; display: flex; align-items: center; justify-content: center; flex-shrink: 0; text-decoration: none; background: #ffffff; box-shadow: 0 6px 0 #23201c; width: 104px; height: 104px; border-radius: 36px;"><svg width="58" height="58" viewBox="0 0 48 48" fill="none" stroke="#23201c" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 9L7 24l14 15"></path><path d="M8 24h33"></path></svg></a></div>
+<div style="position: absolute; left: 152px; top: 24px; box-sizing: border-box; width: 836px; height: 744px; border: 5px solid #23201c; border-radius: 28px; background: #b5e8f8; box-shadow: 0 8px 0 #23201c; overflow: hidden;"><svg width="826" height="734" viewBox="0 0 826 734" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Cookie dough rolled flat on a tray. A star, a heart and a circle are already cut out; a star cutter presses down where a finger taps"><path d="M118 0V734M236 0V734M354 0V734M472 0V734M590 0V734M708 0V734M0 122H826M0 244H826M0 366H826M0 488H826M0 610H826M0 732H826" fill="none" stroke="#ffffff" stroke-width="4" opacity="0.75"></path><g transform="translate(413 367)"><rect x="-330" y="-250" width="660" height="500" rx="40" fill="#c4cbd3" stroke="#23201c" stroke-width="6"></rect><path d="M-300 -200Q-310 -230 -260 -226H250Q306 -226 296 -180V190Q306 228 250 222H-250Q-306 226 -298 180Z" fill="#f2cf8f" stroke="#23201c" stroke-width="6"></path><path d="M-170.0 -150.0L-150.0 -107.5L-103.4 -101.6L-137.7 -69.5L-128.9 -23.4L-170.0 -46.0L-211.1 -23.4L-202.3 -69.5L-236.6 -101.6L-190.0 -107.5Z" fill="#c4cbd3" stroke="#23201c" stroke-width="5"></path><path d="M40 -36.0C-44.0 -96.0 -2.0 -156.0 40 -114.0C82.0 -156.0 124.0 -96.0 40 -36.0Z" fill="#c4cbd3" stroke="#23201c" stroke-width="5"></path><circle cx="-150" cy="110" r="62" fill="#c4cbd3" stroke="#23201c" stroke-width="5"></circle><g transform="translate(170 90)"><path d="M0.0 -76.0L21.7 -29.9L72.3 -23.5L35.2 11.4L44.7 61.5L0.0 37.0L-44.7 61.5L-35.2 11.4L-72.3 -23.5L-21.7 -29.9Z" fill="none" stroke="#9aa3ad" stroke-width="14"></path><path d="M0.0 -76.0L21.7 -29.9L72.3 -23.5L35.2 11.4L44.7 61.5L0.0 37.0L-44.7 61.5L-35.2 11.4L-72.3 -23.5L-21.7 -29.9Z" fill="none" stroke="#23201c" stroke-width="5"></path></g><path d="M80 30l-16 -12M262 30l16 -12M170 -8v-20" fill="none" stroke="#23201c" stroke-width="5"></path><g transform="translate(170 90)"><circle class="kt-ring" r="42" fill="none" stroke="#23201c" stroke-width="4" opacity="0.3"></circle><circle r="24" fill="#ffffff" stroke="#23201c" stroke-width="5" opacity="0.92"></circle></g></g></svg></div>
+<div role="group" aria-label="Cutters" style="position: absolute; right: 24px; top: 24px; box-sizing: border-box; width: 244px; padding: 18px 14px; border-radius: 36px; background: #ffffff; display: grid; grid-template-columns: repeat(1, minmax(0, 1fr)); gap: 16px; justify-items: center;"><button aria-label="Star" aria-pressed="true" style="box-sizing: border-box; width: 104px; height: 104px; border-radius: 50%; border: 5px solid #23201c; padding: 0; display: flex; align-items: center; justify-content: center; background: #ffd23f; box-shadow: 0 0 0 4px #ffffff, 0 0 0 9px #23201c; transform: scale(1.06);"><svg width="68" height="68" viewBox="-34 -34 68 68" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M0.0 -26.0L6.2 -8.5L24.7 -8.0L10.0 3.3L15.3 21.0L0.0 10.6L-15.3 21.0L-10.0 3.3L-24.7 -8.0L-6.2 -8.5Z" fill="#ffffff" stroke="#9aa3ad" stroke-width="7"></path><path d="M0.0 -26.0L6.2 -8.5L24.7 -8.0L10.0 3.3L15.3 21.0L0.0 10.6L-15.3 21.0L-10.0 3.3L-24.7 -8.0L-6.2 -8.5Z" fill="none" stroke="#23201c" stroke-width="3"></path></svg></button><button aria-label="Heart" style="box-sizing: border-box; width: 104px; height: 104px; border-radius: 50%; border: 5px solid #23201c; padding: 0; display: flex; align-items: center; justify-content: center; background: #ffffff; box-shadow: 0 6px 0 #23201c; transform: none;"><svg width="68" height="68" viewBox="-34 -34 68 68" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M0 18.81C-29.259999999999994 -2.09 -14.629999999999997 -22.990000000000002 0 -8.36C14.629999999999997 -22.990000000000002 29.259999999999994 -2.09 0 18.81Z" fill="#ffffff" stroke="#9aa3ad" stroke-width="7"></path><path d="M0 18.81C-29.259999999999994 -2.09 -14.629999999999997 -22.990000000000002 0 -8.36C14.629999999999997 -22.990000000000002 29.259999999999994 -2.09 0 18.81Z" fill="none" stroke="#23201c" stroke-width="3"></path></svg></button><button aria-label="Circle" style="box-sizing: border-box; width: 104px; height: 104px; border-radius: 50%; border: 5px solid #23201c; padding: 0; display: flex; align-items: center; justify-content: center; background: #ffffff; box-shadow: 0 6px 0 #23201c; transform: none;"><svg width="68" height="68" viewBox="-34 -34 68 68" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle r="22" fill="#ffffff" stroke="#9aa3ad" stroke-width="7"></circle><circle r="22" fill="none" stroke="#23201c" stroke-width="3"></circle></svg></button><button aria-label="Square" style="box-sizing: border-box; width: 104px; height: 104px; border-radius: 50%; border: 5px solid #23201c; padding: 0; display: flex; align-items: center; justify-content: center; background: #ffffff; box-shadow: 0 6px 0 #23201c; transform: none;"><svg width="68" height="68" viewBox="-34 -34 68 68" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="-22" y="-22" width="44" height="44" rx="6" fill="#ffffff" stroke="#9aa3ad" stroke-width="7"></rect><rect x="-22" y="-22" width="44" height="44" rx="6" fill="none" stroke="#23201c" stroke-width="3"></rect></svg></button></div>
+<div style="position: absolute; right: 82px; bottom: 32px;"><a href="KitchenOven.dc.html" aria-label="Next step" style="box-sizing: border-box; border: 5px solid #23201c; padding: 0; display: flex; align-items: center; justify-content: center; flex-shrink: 0; text-decoration: none; background: #ffd23f; box-shadow: 0 8px 0 #23201c; width: 128px; height: 128px; border-radius: 42px;"><svg width="72" height="72" viewBox="0 0 48 48" fill="none" stroke="#23201c" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M27 9l14 15-14 15"></path><path d="M40 24H7"></path></svg></a></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"kid":{"editor":"enum","options":["star","heart","moon"],"default":"star"},"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const tints = { star: '#ffe8c2', heart: '#e8dcfa', moon: '#cdf0ee' };
+    return { ground: tints[this.props.kid] || tints.star };
+  }
+}
+</script>
+</body>
+</html>
