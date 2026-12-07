@@ -55,6 +55,7 @@ A Proposed ADR may still be edited; an Accepted one is changed only by a new ADR
 | [0047](0047-home-tiles-are-pictures-of-the-games.md) | Home screen tiles are little pictures of the games, on bigger tiles | Accepted |
 | [0048](0048-driving-six-more-vehicles-and-a-helicopter-pad.md) | Driving game: six more vehicles and a helicopter pad | Accepted |
 | [0049](0049-letters-less-help-as-a-letter-is-learned.md) | Letters: less help as a letter is learned (the guide fades, then draw it) | Accepted |
+| [0050](0050-typing-game.md) | Typing: see a word, type it | Accepted |
 
 Both links below are private to the owner.
 - Mockups of every screen: https://claude.ai/artifact/UsUp5kExVUs3ikNq9X9q6H

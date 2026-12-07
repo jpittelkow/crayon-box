@@ -14,15 +14,17 @@
 // ONLY=words does the same for writing words (ADR 0039, decision W1) into /tmp/gen3/words/ and manifest-words.json.
 // ONLY=kitchen does the same for the Kitchen game (ADR 0044, docs/kitchen-plan.md phase A) into /tmp/gen3/kitchen/
 // and manifest-kitchen.json.
+// ONLY=typing does the same for the Typing game (ADR 0050, T8 changed by the owner 2026-12-06) into /tmp/gen3/typing/
+// and manifest-typing.json.
 //
 // ElevenLabs retires Matilda on 2026-12-31: clips made later need her replacement or a new voice for the whole set.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 
 const KEY = process.env.OPENROUTER_API_KEY;
 const DRY = process.env.DRY === '1';
-const LATER_BATCHES = ['letters2', 'coloring', 'words', 'kitchen'];
+const LATER_BATCHES = ['letters2', 'coloring', 'words', 'kitchen', 'typing'];
 if (!KEY && !DRY) { console.error('no key'); process.exit(1); }
-if (DRY && !LATER_BATCHES.includes(process.env.ONLY)) { console.error('DRY=1 works with ONLY=letters2, ONLY=coloring, ONLY=words or ONLY=kitchen'); process.exit(1); }
+if (DRY && !LATER_BATCHES.includes(process.env.ONLY)) { console.error('DRY=1 works with ONLY=letters2, ONLY=coloring, ONLY=words, ONLY=kitchen or ONLY=typing'); process.exit(1); }
 // ONLY=narrator or ONLY=effects makes just that half; ONLY=letters2, coloring, words or kitchen a later batch (see above).
 const ONLY = process.env.ONLY ?? '';
 const OUT = '/tmp/gen2';
@@ -209,11 +211,21 @@ const kitchen = [
   ['wash-all-clean', '[excited] All clean!'], ['wash-shiny', '[excited] Shiny!'], ['wash-soap', '[warmly] Soap.'],
   ['wash-sponge', '[warmly] Sponge.'], ['wash-bubbles', '[warmly] Bubbles.'], ['wash-muddy', '[warmly] Muddy.'],
 ];
+// ---- Typing (ADR 0050; asked by the owner 2026-12-06): a word opens, "Type it!"; a hint names the key to find;
+// praise for a typed word or name. Letters, words and their slow takes already ship.
+const typing = [
+  ['type-it', '[excited] Type it!'],
+  ['type-your-name', '[warmly] Type your name.'],
+  ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map((l) => [`type-find-${l}`, `[warmly] Find the ${l}.`]),
+  ['praise-typed-word', '[excited] You typed a word!'],
+  ['praise-typed-name', '[excited] You typed your name!'],
+];
 const BATCHES = {
   letters2: { lines: letters2, samples: maisieLines, dir: 'narrator' },
   coloring: { lines: coloring, samples: [], dir: 'coloring' },
   words: { lines: words, samples: [], dir: 'words' },
   kitchen: { lines: kitchen, samples: [], dir: 'kitchen' },
+  typing: { lines: typing, samples: [], dir: 'typing' },
 };
 if (BATCHES[ONLY]) {
   const OUT3 = '/tmp/gen3';

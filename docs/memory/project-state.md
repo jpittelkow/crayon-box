@@ -114,7 +114,7 @@ committed (`e89cdd4`); CI has not run on GitHub yet (not pushed).
    pick pizza or cupcake. **Home screen tiles:** two options mocked up the same day (boards 35 and 36 on the
    canvas); the owner picked B, and it is built and in 0.11.0
    ([ADR 0047](../adr/0047-home-tiles-are-pictures-of-the-games.md)): each tile is a little picture of its game
-   (`src/ui/tiles.ts`), big and two across with four games or fewer.
+   (`src/ui/tiles.ts`), big and two across with four games or fewer, three across with five (Typing, 2026-12-06).
    The other ideas offered the same day (car wash, vehicle workshop, robot or monster, garden, building site)
    are not planned.
 
@@ -127,6 +127,17 @@ committed (`e89cdd4`); CI has not run on GitHub yet (not pushed).
    `src-tauri/tauri.linux.conf.json`, `tools/linux-smoke.mjs` and CI's `linux-appimage` job; checked in WSL, and
    the job passes on GitHub (pull request #77, 2026-11-22). Phase B is a gate on the real laptop (driving speed, touch) before anything past
    phase A.
+
+9. **Typing** (asked by the owner 2026-12-06: words on the screen, the kid's name and simple words, and they type
+   them): a fifth game. Design: [ADR 0050](../adr/0050-typing-game.md), **Accepted** 2026-12-06 (T1 to T9, all
+   recommended); mockups are boards 40 to 44 on the canvas. **Built 2026-12-06** on the branch `typing/design`
+   (`src/games/typing/`): Letters' words (name, family words, the 24 words) read through `GameContext.gameStorage`,
+   keys in keyboard or ABC order per kid, the laptop's keyboard works too, the next key glows, a wrong key only
+   says its letter, its own stars, and a parent screen. It speaks with the existing clips plus 30 lines of its own
+   (owner changed T8 the same day): take 1 of each ships; all three takes are on the laptop in
+   `C:\tmp\gen3\typing` and in that folder's `audition.html`, none listened to.
+   The home screen is three tiles across again. Not seen on the laptop or played by a kid; the kiosk lock letting
+   letter keys through is still to check on the laptop.
 
 Built in this order (owner's decision, 2026-11-14). The racing game comes after the installer because it needs
 3D models and a lot of design; only its prototype came early. Deferred: printing and export (ADR 0010).
@@ -208,7 +219,7 @@ Built in this order (owner's decision, 2026-11-14). The racing game comes after 
   [ADR 0032](../adr/0032-sounds-as-files.md)). Shipped clips keep working. A new or redone line has to be made
   before then; after it, a line is made in her stand-in (Maisie) or the whole set is remade in a new voice, which
   is the owner's choice and not made yet. Before building anything that speaks, check its lines exist (last
-  confirmed 2026-11-23: every planned line for letters, words, coloring and Kitchen is shipped).
+  confirmed 2026-12-06: every planned line for letters, words, coloring, Kitchen and Typing is shipped).
 - `pages/`: three original CC0 placeholder pages in the ADR 0005 format.
 
 ## Milestone 1: remaining phases (agreed with the owner 2026-11-14)

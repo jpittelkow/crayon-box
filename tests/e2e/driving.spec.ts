@@ -102,6 +102,7 @@ test('the driving game shows on the home screen by default, and a parent can hid
   await openParentArea(page);
   await page.getByText('Show Letters').click();
   await page.getByText('Show Kitchen').click();
+  await page.getByText('Show Typing').click();
   await page.getByRole('button', { name: 'Back to the kids' }).click();
   await page.getByRole('button', { name: 'Star kid' }).tap();
   await expect(page.locator('[data-screen="game-coloring"]')).toBeVisible();

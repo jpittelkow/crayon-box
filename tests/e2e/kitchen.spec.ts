@@ -267,7 +267,7 @@ test('next on an untouched pizza: every step does itself, and the last next star
   expect(await progress(page)).toBe(0);
 });
 
-test('every game shows by default, and the home screen keeps all four tiles on the screen', async ({ page }) => {
+test('every game shows by default, and the home screen keeps all five tiles on the screen', async ({ page }) => {
   // Two visits and the parent gate between them: more than the usual 30 s when the machine is busy.
   test.setTimeout(60_000);
   await openApp(page);
@@ -276,7 +276,7 @@ test('every game shows by default, and the home screen keeps all four tiles on t
   await expect(home).toBeVisible();
   const view = page.viewportSize()!;
   const boxes: { x: number; y: number; width: number; height: number }[] = [];
-  for (const name of ['Coloring', 'Driving', 'Letters', 'Kitchen']) {
+  for (const name of ['Coloring', 'Driving', 'Letters', 'Kitchen', 'Typing']) {
     const tile = home.getByRole('button', { name, exact: true });
     await tile.hover(); // waits until the screen has stopped sliding in
     const box = (await tile.boundingBox())!;
@@ -285,12 +285,13 @@ test('every game shows by default, and the home screen keeps all four tiles on t
     expect(box.y + box.height, name).toBeLessThanOrEqual(view.height);
     boxes.push(box);
   }
-  // Four games: big picture tiles, two across and two down (ADR 0047), each filled by its picture.
+  // Five games: picture tiles three across, then two (ADR 0047, 0050), each filled by its picture.
   expect(boxes[1].y).toBe(boxes[0].y);
+  expect(boxes[2].y).toBe(boxes[0].y);
   expect(boxes[1].x).toBeGreaterThan(boxes[0].x + boxes[0].width);
-  expect(boxes[2].y).toBeGreaterThan(boxes[0].y + boxes[0].height);
-  expect(boxes[3].y).toBe(boxes[2].y);
-  expect(boxes[0].width).toBeGreaterThan(400);
+  expect(boxes[3].y).toBeGreaterThan(boxes[0].y + boxes[0].height);
+  expect(boxes[4].y).toBe(boxes[3].y);
+  expect(boxes[0].width).toBeGreaterThan(250);
   const picture = (await home.getByRole('button', { name: 'Kitchen', exact: true }).locator('svg').boundingBox())!;
   expect(picture.width).toBeGreaterThan(boxes[3].width - 20);
   expect(picture.height).toBeGreaterThan(boxes[3].height - 20);

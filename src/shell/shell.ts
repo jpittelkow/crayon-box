@@ -156,6 +156,7 @@ export class Shell {
         sound: this.sounds(),
         exitToHome: () => void this.afterGame(kid),
         photo: () => getPhoto(this.storage.shell, kid),
+        gameStorage: (id) => this.storage.game(id),
         finished: this.platform.finished,
         mapsFolder: this.platform.mapsFolder,
       });
