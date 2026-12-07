@@ -33,6 +33,36 @@ async function seedPizza(page: Page, made: Made): Promise<void> {
   }, made);
 }
 
+/** Puts `n` pizzas on the Star kid's shelf straight into the app's storage, a minute apart (no pictures). */
+async function seedShelf(page: Page, n: number): Promise<void> {
+  await expect(page.getByRole('button', { name: 'Star kid' })).toBeVisible();
+  const made = fresh(PIZZA);
+  await page.evaluate(
+    async ({ n, made }) => {
+      const db = await new Promise<IDBDatabase>((resolve, reject) => {
+        const open = indexedDB.open('crayon-box');
+        open.onsuccess = () => resolve(open.result);
+        open.onerror = () => reject(open.error);
+      });
+      await new Promise<void>((resolve, reject) => {
+        const tx = db.transaction('files', 'readwrite');
+        for (let i = 0; i < n; i++) {
+          const id = `seed-${String(i).padStart(2, '0')}`;
+          const at = new Date(Date.UTC(2026, 11, 6, 12, i)).toISOString();
+          tx.objectStore('files').put(
+            { kind: 'json', json: JSON.stringify({ id, recipe: 'pizza', made: { ...made, step: 5 }, at }) },
+            `games/kitchen/kids/star/shelf/${id}.json`,
+          );
+        }
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+      db.close();
+    },
+    { n, made },
+  );
+}
+
 const counter = (page: Page) => page.locator('[data-screen="kitchen-counter"]');
 const onStep = (page: Page, id: string) => expect(counter(page)).toHaveAttribute('data-step', id);
 const progress = async (page: Page) => Number(await counter(page).getAttribute('data-progress'));
@@ -367,4 +397,115 @@ test('eating it all leaves an empty plate, then a new lump of dough', async ({ p
   }
   await onStep(page, 'dough');
   await expect(counter(page)).toHaveAttribute('data-progress', '0');
+});
+
+test('the idle hand: after a while with no touch it shows the step once; a touch puts it away', async ({ page }) => {
+  // The page's clock is ours, so eight seconds of waiting take no time.
+  await page.clock.install();
+  await openApp(page);
+  await openKitchen(page);
+  await onStep(page, 'dough');
+  const hand = page.locator('.kitchen-hand');
+  await expect(hand).toHaveCount(0);
+
+  // Eight seconds with no touch: the hand pats the dough.
+  await page.clock.fastForward(8_500);
+  await expect(hand).toHaveCount(1);
+  await expect(counter(page)).toHaveAttribute('data-hint', 'tap');
+
+  // A touch puts it away, and on this step it does not come back.
+  const box = (await page.locator('.kitchen-canvas').boundingBox())!;
+  await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+  await expect(hand).toHaveCount(0);
+  await page.clock.fastForward(20_000);
+  await expect(hand).toHaveCount(0);
+
+  // The next step waits again, and shows its own movement: rubbing the sauce on.
+  await next(page);
+  await onStep(page, 'sauce');
+  await page.clock.fastForward(8_500);
+  await expect(counter(page)).toHaveAttribute('data-hint', 'rub');
+});
+
+test('the shelf: a pizza out of the oven is kept; the shelf shows it, and big when tapped', async ({ page }) => {
+  test.setTimeout(60_000);
+  await openApp(page);
+  // A pizza with its toppings on, one step from the oven.
+  const made = fresh(PIZZA);
+  made.step = PIZZA.steps.findIndex((s) => s.id === 'toppings');
+  await seedPizza(page, made);
+  await openKitchen(page);
+  // Nothing made yet: no shelf on the start screen.
+  await page.getByRole('button', { name: 'Back', exact: true }).tap();
+  await expect(start(page)).toBeVisible();
+  await expect(start(page).getByRole('button', { name: 'The shelf' })).toHaveCount(0);
+
+  await start(page).getByRole('button', { name: 'Pizza', exact: true }).tap();
+  await onStep(page, 'toppings');
+  await next(page);
+  await onStep(page, 'oven');
+  await onStep(page, 'eat');
+
+  // Back on the start screen, the shelf's tile shows it.
+  await page.getByRole('button', { name: 'Back', exact: true }).tap();
+  const shelfTile = start(page).getByRole('button', { name: 'The shelf' });
+  await expect(shelfTile).toBeVisible();
+  await expect(shelfTile.locator('img')).toHaveCount(1);
+
+  // The shelf: one pizza, with its picture; tapped, it shows big.
+  await shelfTile.tap();
+  const shelf = page.locator('[data-screen="kitchen-shelf"]');
+  await expect(shelf.locator('.kitchen-kept')).toHaveCount(1);
+  await expect(shelf.locator('.kitchen-kept img')).toHaveCount(1);
+  await shelf.locator('.kitchen-kept').tap();
+  const big = page.locator('[data-screen="kitchen-big"]');
+  await expect(big.getByRole('img', { name: 'Pizza' })).toBeVisible();
+  await page.getByRole('button', { name: 'Back', exact: true }).tap();
+  await expect(shelf).toBeVisible();
+  await page.getByRole('button', { name: 'Back', exact: true }).tap();
+  await expect(start(page)).toBeVisible();
+});
+
+test('the shelf pages: five a page and "more" when there are more than six, round to the start', async ({ page }) => {
+  await openApp(page);
+  await seedShelf(page, 8);
+  await page.getByRole('button', { name: 'Star kid' }).tap();
+  await page.getByRole('button', { name: 'Kitchen', exact: true }).tap();
+  await start(page).getByRole('button', { name: 'The shelf' }).tap();
+  const shelf = page.locator('[data-screen="kitchen-shelf"]');
+  // Newest first: the last one seeded comes first.
+  await expect(shelf.locator('.kitchen-kept')).toHaveCount(5);
+  await expect(shelf.locator('.kitchen-kept').first()).toHaveAttribute('data-kept', 'seed-07');
+  await shelf.getByRole('button', { name: 'More' }).tap();
+  await expect(shelf).toHaveAttribute('data-page', '1');
+  await expect(shelf.locator('.kitchen-kept')).toHaveCount(3);
+  await shelf.getByRole('button', { name: 'More' }).tap();
+  await expect(shelf).toHaveAttribute('data-page', '0');
+  await expect(shelf.locator('.kitchen-kept').first()).toHaveAttribute('data-kept', 'seed-07');
+});
+
+test("Kitchen's parent screen: names, step tips, sounds, and clearing a kid's shelf", async ({ page }) => {
+  test.setTimeout(60_000);
+  await recordSounds(page);
+  await openApp(page);
+  await seedShelf(page, 3);
+  await openParentArea(page);
+  await page.getByRole('button', { name: 'Kitchen', exact: true }).click();
+  const star = page.locator('[data-kid="star"]');
+  await expect(star.getByText('3 things')).toBeVisible();
+  await star.getByRole('button', { name: 'Clear the shelf' }).click();
+  await star.getByRole('button', { name: 'Clear', exact: true }).click();
+  await expect(page.locator('[data-kid="star"]').getByText('0 things')).toBeVisible();
+  await page.getByText('Step tips').click();
+  await page.getByRole('group', { name: 'Saying names' }).getByRole('button', { name: 'Never' }).click();
+  await page.getByRole('button', { name: 'Back to the kids' }).click();
+
+  // No shelf now, and with step tips off a new pizza says no step line.
+  await page.getByRole('button', { name: 'Star kid' }).tap();
+  await page.getByRole('button', { name: 'Kitchen', exact: true }).tap();
+  await expect(start(page).getByRole('button', { name: 'The shelf' })).toHaveCount(0);
+  await start(page).getByRole('button', { name: 'Pizza', exact: true }).tap();
+  await onStep(page, 'dough');
+  await page.waitForTimeout(1500);
+  expect(await clips(page, 'cook-pat-dough')).toBe(0);
 });

@@ -16,15 +16,18 @@
 // and manifest-kitchen.json.
 // ONLY=typing does the same for the Typing game (ADR 0050, T8 changed by the owner 2026-12-06) into /tmp/gen3/typing/
 // and manifest-typing.json.
+// ONLY=kitchen2 makes Kitchen's last batch (docs/kitchen-plan.md, "Next"; K17): the gap lines the birthday cake, ice
+// cream, cookie and shelf need, into /tmp/gen3/kitchen2/ and manifest-kitchen2.json. Redos of the first Kitchen
+// batch are a separate run: ONLY=kitchen IDS=… (the manifest keeps the other takes).
 //
 // ElevenLabs retires Matilda on 2026-12-31: clips made later need her replacement or a new voice for the whole set.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 
 const KEY = process.env.OPENROUTER_API_KEY;
 const DRY = process.env.DRY === '1';
-const LATER_BATCHES = ['letters2', 'coloring', 'words', 'kitchen', 'typing'];
+const LATER_BATCHES = ['letters2', 'coloring', 'words', 'kitchen', 'typing', 'kitchen2'];
 if (!KEY && !DRY) { console.error('no key'); process.exit(1); }
-if (DRY && !LATER_BATCHES.includes(process.env.ONLY)) { console.error('DRY=1 works with ONLY=letters2, ONLY=coloring, ONLY=words, ONLY=kitchen or ONLY=typing'); process.exit(1); }
+if (DRY && !LATER_BATCHES.includes(process.env.ONLY)) { console.error('DRY=1 works with ONLY=letters2, ONLY=coloring, ONLY=words, ONLY=kitchen, ONLY=typing or ONLY=kitchen2'); process.exit(1); }
 // ONLY=narrator or ONLY=effects makes just that half; ONLY=letters2, coloring, words or kitchen a later batch (see above).
 const ONLY = process.env.ONLY ?? '';
 const OUT = '/tmp/gen2';
@@ -220,12 +223,28 @@ const typing = [
   ['praise-typed-word', '[excited] You typed a word!'],
   ['praise-typed-name', '[excited] You typed your name!'],
 ];
+// ---- Kitchen's last batch (decided by the owner 2026-12-06, K13 to K20). Everything else the three recipes say
+// is already made: numbers, candles, cone, scoop, flavours, shapes, "Happy birthday!" and the rest.
+const kitchen2 = [
+  ['cook-make-a-wish', '[excited] Make a wish!'],
+  ['cook-one-more-candle', '[warmly] One more candle!'],
+  ['cook-pick-a-cone', '[warmly] Pick a cone.'],
+  ['food-mint', '[warmly] Mint.'],
+  ['cook-another-scoop', '[excited] Another scoop!'],
+  ['cook-lick-it', '[excited] Lick it!'],
+  ['cook-pour-sauce', '[warmly] Pour the sauce.'],
+  ['food-milk', '[warmly] Milk.'],
+  ['cook-dunk-it', '[excited] Dunk it!'],
+  ['cook-look-what-you-made', '[excited] Look what you made!'],
+  ['cook-pick-one', '[warmly] Pick one.'],
+];
 const BATCHES = {
   letters2: { lines: letters2, samples: maisieLines, dir: 'narrator' },
   coloring: { lines: coloring, samples: [], dir: 'coloring' },
   words: { lines: words, samples: [], dir: 'words' },
   kitchen: { lines: kitchen, samples: [], dir: 'kitchen' },
   typing: { lines: typing, samples: [], dir: 'typing' },
+  kitchen2: { lines: kitchen2, samples: [], dir: 'kitchen2' },
 };
 if (BATCHES[ONLY]) {
   const OUT3 = '/tmp/gen3';

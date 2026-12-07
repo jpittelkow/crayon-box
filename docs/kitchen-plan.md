@@ -25,8 +25,74 @@ recommended default. On the branch `kitchen/pizza`, not yet committed:
   line as each step opens the first three times, "It's ready!" and one of three endings every time.
 - **Phase F, the cupcake: built 2026-11-21**, with a start screen to pick pizza or cupcake (see phase F).
   Released in 0.11.0.
-- **Left before the kids try it:** the idle hand, the shelf and the parent screen (phase D: until it exists a
-  parent can't change how often names are said), the recipe doc and playtest questions (phase E).
+- **Phase D, the shelf and the parent screen, and the idle hand: built 2026-12-06** (see Step 2 below).
+- **Left before the kids try it:** the playtest questions and the rest of phase E.
+
+## Next: planned 2026-12-06
+Kitchen is third in the [to-do list](todo.md) (the owner, 2026-12-06). What is built: pizza and cupcake, the start
+screen, speech and stand-in sounds (0.10.0, 0.11.0). Not built: the idle hand, the shelf, the parent screen, the
+playtest questions, and the three recipes after the cupcake. ADR 0044 is still Proposed.
+
+**The order is set by the voice, not by the code.** Everything the narrator says has to exist by 2026-12-31; the
+code can come later. So the lines go first, the build after.
+
+### Step 1. Lines (by 2026-12-20)
+1. **The owner listens to the 93 Kitchen takes** (and Typing's 30) in `C:\tmp\gen3\audition.html`, picks one take
+   a line, and marks redos. By 2026-12-13.
+2. **The three recipes are designed on paper** (steps, verbs, rail options) and mocked up, so the lines they
+   need are known rather than guessed. By 2026-12-13. Draft below. **Mockups done 2026-12-06:** boards 45 to 49 on
+   the canvas (candles, blowing them out, ice cream scoops, cutting cookies, a thing from the shelf shown big),
+   written by `docs/design/mockups/make-kitchen-boards.py`. The start screen with all five recipes and the shelf
+   were already boards 26 and 33. The batch is in `generate.mjs` as `ONLY=kitchen2` (11 lines). The owner approved boards 45 to
+   49 the same day.
+3. **One last Kitchen batch** (`ONLY=kitchen2`): the redos and the gap lines below, three takes each. Run
+   2026-12-13; the owner's picks; a redo-only run by 2026-12-20 at the latest. 2026-12-27 is for emergencies.
+
+### Step 2. Build (no deadline; in this order)
+1. **The idle hand** (phase C's last part): after 8 s with no touch, a small hand shows the step's movement once.
+   **Built 2026-12-06** on `kitchen/plan-next`: `make/hint.ts` says each verb's movement (taps for press, place
+   and eat; a rub for spread and sprinkle; a hold for pour; for a step that is only a pick, it slides to the
+   second rail button and taps it; nothing in the oven). Once a step; any touch puts it away; with motion
+   reduced it just shows where to touch. Tests: `hint.test.ts` (3) and one browser test.
+2. **The shelf and the parent screen** (phase D): a picture and the data of each thing as it leaves the oven, the
+   newest 24 per kid, three across on the start screen under the recipe tiles; a Kitchen parent screen with the
+   names setting (always, three times, never) and clearing a kid's shelf. **Built 2026-12-06** on
+   `kitchen/plan-next`: a thing is kept when it reaches the eating (on its plate, so the cupcake has its
+   frosting), as `kids/<id>/shelf/<thing>.json` and a small `.png` (`shelf.ts`). The start screen gets a shelf
+   tile (the newest three on a plank) once something is kept; it opens the shelf, six to a page, five and a
+   "more" tile when there are more, and a tap shows a thing big with sparkles and "Look what you made!" (when
+   that line ships). The parent screen (`parentSection.ts`): saying names, step tips and sounds switches
+   (`settings.json`), and each kid's count with "Clear the shelf". Tests: `shelf.test.ts` (5) and three browser
+   tests.
+3. **Ready for the kids** (phase E): playtest questions, the mockups brought in line with what was built, ADR 0044
+   accepted, a release.
+4. **Birthday cake, ice cream, cookie** (phase F), each its own PR by the [recipe doc](recipes/kitchen.md).
+5. **Sound takes of its own** (pat, squelch, shake, bubbling, oven bell, munch) in place of the stand-ins. Sound
+   effects have no deadline; only the narrator's voice does.
+
+### The next three recipes (draft, for the owner)
+| Recipe | Steps (verb) | New verb | Lines already made | Gap lines |
+|---|---|---|---|---|
+| Birthday cake | pour the batter (`pour`), oven, frosting (`pour`), sprinkles (`sprinkle`), candles: each tap adds one and the narrator counts (`count`), blow them out: a tap on each flame (`count` again, down), eat | `count` | "Let's make a cake!", candles, numbers, "Blow out the candles!", "Happy birthday!", "You made a cake!" | "Make a wish!", "One more candle!" |
+| Ice cream | pick a cone (`choose`), scoop on up to three scoops (`place` on a stack), sauce (`spread`), sprinkles, a cherry (`place`), lick it (`eat`, licks instead of bites) | stacking in `place` | "Let's make an ice cream!", cone, scoop, vanilla, chocolate, strawberry, chocolate sauce, cherry | "Pick a cone.", "Mint.", "Another scoop!", "Lick it!", "Pour the sauce." |
+| Cookie | roll the dough (`press`), cut a shape: the rail has star, heart, circle, square (`choose` then a tap), oven, frosting (`pour`), sprinkles and candy, eat | none | "Let's make a cookie!", "Roll the dough.", "Cut out a shape.", the shape words, star, heart, frosting, sprinkles, candy | "Milk.", "Dunk it!" (if cookies are dunked) |
+
+Lines for any recipe: "Look what you made!" (the shelf), "Pick one." (a rail with nothing picked yet). About 12 gap
+lines in all, plus the redos: a few minutes' run.
+
+### Decisions for the owner (2026-12-06)
+**Decided 2026-12-06:** the owner took every recommendation, K13 to K20.
+
+| # | Decision | Decided (owner, 2026-12-06) |
+|---|---|---|
+| K13 | Order of the three recipes | Birthday cake first (counting is new and the kids know birthdays), then ice cream, then cookie |
+| K14 | Blowing out candles | A tap on each flame. Blowing into the microphone is fun, but needs microphone permission and fails in a noisy room |
+| K15 | Ice cream eating | Licks: each touch takes a small round lick from the top scoop down. Same verb as bites, smaller |
+| K16 | Cookie: dunk in milk at the end | No: one more step for a small payoff. Make "Milk." and "Dunk it!" anyway, as spares |
+| K17 | The gap lines above | Make all of them in the last batch, with any the owner adds |
+| K18 | The shelf | As planned (K6): newest 24 per kid; a tile shows the thing; a tap shows it big, with "Look what you made!" |
+| K19 | Mockups for the three recipes and the shelf | Yes, boards 45 on, before building (the owner's standing rule) |
+| K20 | Kitchen before Driving vehicles | Yes (to-do order, the owner 2026-12-06) |
 
 ## The narrator deadline (read first)
 The narrator's voice retires on **2026-12-31** (ADR 0032; the dates and the reasons to run early are in
@@ -139,7 +205,7 @@ The whole pizza, start to finish. Hidden.
   landed on. A line counts as heard when it starts. Names use the coloring game's rule and counter (three times
   per kid, `kids/<id>/names.json` in Kitchen's own storage). The letters game's queue was not shared: it is
   built round letters and a held finger.
-- **The idle hand (not built):** after 8 seconds with no touch, a hand shows the step's movement once.
+- **The idle hand (built 2026-12-06):** after 8 seconds with no touch, a hand shows the step's movement once.
 - **Frame time:** the scene is drawn every frame (about 400 shreds and 80 toppings at most; the oldest are
   dropped quietly); only the eaten pizza is kept on spare canvases. Not yet measured on the laptop: if it is slow
   there, draw what has landed onto a layer once. The reduce-motion check (the next arrow's pulse stops; the rest
@@ -152,6 +218,8 @@ The whole pizza, start to finish. Hidden.
 - The start screen: the recipe tiles (**built 2026-11-21** with the cupcake) and the shelf (three across, two
   down, the sixth tile a "more" arrow).
 - The parent area's Kitchen section: the names setting, clearing a kid's shelf. `forgetKid`.
+- **Built 2026-12-06** (kept on reaching the eating, not at the oven: the cupcake is frosted after it). The shelf
+  is its own screen behind a tile, not a row under the recipe tiles.
 
 ### E. Ready for the kids
 - A recipe doc, [docs/recipes/kitchen.md](recipes/kitchen.md): how to add a thing to make (**written
