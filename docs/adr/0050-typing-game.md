@@ -1,7 +1,8 @@
 # 0050. Typing: see a word, type it
 
 - Status: Accepted (2026-12-06). The owner took every recommendation in the [table below](#decisions-for-the-owner)
-  (T1 to T9) after seeing the mockups.
+  (T1 to T9) after seeing the mockups. Later the same day, once the game worked, the owner changed T8: Typing gets
+  a few narrator lines of its own (see the table).
 - Date: 2026-12-06
 - Mockups: boards 40 to 44 on the mockup canvas (linked from the [ADR index](README.md)); their source is in
   [docs/design/mockups](../design/mockups/project/) (boards 41 and 42 are written by `make-typing-boards.py` there)
@@ -52,7 +53,7 @@ and family words stay set on the Letters screen and are shared.
 | T5 | Help finding the key | the next key glows, per kid · no glow | **glows**, on by default |
 | T6 | Which words | the same as writing words (name, family words, 24 words) · its own list | **the same** |
 | T7 | Capitals or small letters | per kid, capitals first · follow Letters' sets | **per kid, capitals first** |
-| T8 | Narrator lines | none new (reuse what ships) · a few new ones ("Type it!") made before 2026-12-31 | **none new** |
+| T8 | Narrator lines | none new (reuse what ships) · a few new ones ("Type it!") made before 2026-12-31 | ~~none new~~ **a few new ones** (owner, 2026-12-06, after seeing the built game): "Type it!", "Type your name.", "Find the A." to "Find the Z." as a hint, "You typed a word!", "You typed your name!" |
 | T9 | Stars | Typing's own word stars · shared with writing words | **its own** |
 
 ## Built (2026-12-06)
@@ -61,7 +62,11 @@ and family words stay set on the Letters screen and are shared.
 - The words, names, family words and recordings are read from Letters' storage through a new
   `GameContext.gameStorage(id)`; Typing writes only its own files (`games/typing/`).
 - Narration reuses what ships: the word (or the parent's recording) as it opens, each key's letter, the slow word
-  as the boxes light, then praise. Letters' "write" lead-ins are not used. No new lines (T8).
+  as the boxes light, then praise. Letters' "write" lead-ins are not used.
+- Its own lines (T8 as changed): 30 narrator lines, `ONLY=typing` in `tools/sounds/generate.mjs`, made 2026-12-06
+  (three takes each; take 1 ships, none listened to yet). "Type it!" follows the word as it opens ("Type your
+  name." for the name); "Find the S." is said once a box, after 8 s with no right key or after two other keys in
+  a row; the cheer is "You typed your name!" for the name and, in turns, "You typed a word!" and the usual praise.
 - Tests: `src/games/typing/typing.test.ts` and `tests/e2e/typing.spec.ts`; the home-screen tests now expect five
   tiles, three across.
 

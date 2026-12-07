@@ -131,7 +131,9 @@ committed (`e89cdd4`); CI has not run on GitHub yet (not pushed).
    recommended); mockups are boards 40 to 44 on the canvas. **Built 2026-12-06** on the branch `typing/design`
    (`src/games/typing/`): Letters' words (name, family words, the 24 words) read through `GameContext.gameStorage`,
    keys in keyboard or ABC order per kid, the laptop's keyboard works too, the next key glows, a wrong key only
-   says its letter, its own stars, and a parent screen. It speaks with the existing clips only (no new lines).
+   says its letter, its own stars, and a parent screen. It speaks with the existing clips plus 30 lines of its own
+   (owner changed T8 the same day): take 1 of each ships; all three takes are on the laptop in
+   `C:\tmp\gen3\typing` and in that folder's `audition.html`, none listened to.
    The home screen is three tiles across again. Not seen on the laptop or played by a kid; the kiosk lock letting
    letter keys through is still to check on the laptop.
 
@@ -215,7 +217,7 @@ Built in this order (owner's decision, 2026-11-14). The racing game comes after 
   [ADR 0032](../adr/0032-sounds-as-files.md)). Shipped clips keep working. A new or redone line has to be made
   before then; after it, a line is made in her stand-in (Maisie) or the whole set is remade in a new voice, which
   is the owner's choice and not made yet. Before building anything that speaks, check its lines exist (last
-  confirmed 2026-11-23: every planned line for letters, words, coloring and Kitchen is shipped).
+  confirmed 2026-12-06: every planned line for letters, words, coloring, Kitchen and Typing is shipped).
 - `pages/`: three original CC0 placeholder pages in the ADR 0005 format.
 
 ## Milestone 1: remaining phases (agreed with the owner 2026-11-14)

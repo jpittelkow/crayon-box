@@ -2,8 +2,8 @@
 // keys on the screen or on the laptop's own keyboard. The right key says its letter and drops it into the box;
 // another key only says its letter (unless a parent turned on "Any key types"). The typed word is said slowly as
 // each box lights, the picture gets a star, and the next word follows. The words, the kid's name, family words and
-// their recordings come from Letters' writing words (ADR 0039), read from Letters' storage; every line said is a
-// narrator clip that already ships (T8).
+// their recordings come from Letters' writing words (ADR 0039), read from Letters' storage. The narrator's own Typing
+// lines (T8, changed 2026-12-06) are "Type it!", "Type your name.", "Find the S." as a hint, and the praise.
 import { narratorClip, praiseClip, soundClip, type Praise } from '../../shell/soundFiles';
 import type { GameContext, GameModule } from '../../shell/types';
 import type { GameStorage } from '../../storage/types';
@@ -57,6 +57,10 @@ const KEY_DOWN_MS = 160;
 const SILENT_LIGHT_MS = 450;
 /** The slow word is never waited on longer than this. */
 const SLOW_MAX_MS = 9000;
+/** With no right key this long, the narrator names the key to find ("Find the S."), once a box. */
+const HINT_MS = 8000;
+/** ...or sooner, after this many other keys in a row. */
+const HINT_AFTER_OTHERS = 2;
 
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
@@ -86,6 +90,8 @@ class TypingGame {
   private photoUrl: string | undefined;
   private readonly cleanups: (() => void)[] = [];
   private lastPraise: Praise | null = null;
+  /** The last cheer was "You typed a word!": the next is one of the usual words of praise. */
+  private saidTyped = false;
 
   constructor(
     private readonly root: HTMLElement,
@@ -220,9 +226,25 @@ class TypingGame {
       for (const [k, b] of keys) b.classList.toggle('is-next', this.prefs.glow && k === turn.letters[turn.at]?.toUpperCase());
       screen.dataset.at = String(turn.at);
     };
-    showNext();
+    // A hint once a box: the key to find, named after a while with no right key, or after a few other keys.
+    let others = 0;
+    let hinted = -1;
+    let hintTimer: ReturnType<typeof setTimeout> | undefined;
+    const hint = () => {
+      if (hinted === turn.at || turn.at >= turn.letters.length) return;
+      hinted = turn.at;
+      this.voice.tip([narratorClip(`type-find-${turn.letters[turn.at].toUpperCase()}`)]);
+    };
+    const restartHint = () => {
+      clearTimeout(hintTimer);
+      hintTimer = setTimeout(hint, HINT_MS);
+    };
+    this.cleanups.push(() => clearTimeout(hintTimer));
 
-    // The word is said as it opens.
+    showNext();
+    restartHint();
+
+    // The word is said as it opens, then "Type it!".
     void this.voice.sayNow(this.opening(turn));
 
     const press = (k: string) => {
@@ -233,6 +255,7 @@ class TypingGame {
         // Another key only says its letter: no buzzer, nothing goes in (T4).
         screen.dataset.other = k;
         void this.voice.say(shown);
+        if (++others >= HINT_AFTER_OTHERS) hint();
         return;
       }
       // The right key (or any key in free play): its letter, in the word's case, into the box.
@@ -243,8 +266,14 @@ class TypingGame {
       box.classList.add('is-in');
       void this.voice.say(letter);
       turn.at++;
-      if (turn.at < turn.letters.length) showNext();
-      else void done();
+      others = 0;
+      if (turn.at < turn.letters.length) {
+        showNext();
+        restartHint();
+      } else {
+        clearTimeout(hintTimer);
+        void done();
+      }
     };
 
     // The laptop's own keyboard (T3): a letter key presses the same key on the screen.
@@ -311,23 +340,34 @@ class TypingGame {
   }
 
   /**
-   * What is said as a word opens: a built-in word's clip; the name or a family word, the parent's recording (or a
-   * spare word's clip). Letters' lead-ins ("Let's write…") are left out: they say write, not type.
+   * What is said as a word opens: the name, the parent's recording and "Type your name."; another word, its
+   * recording or clip and "Type it!". Letters' lead-ins ("Let's write…") are left out: they say write, not type.
    */
   private opening(turn: Turn): Part[] {
-    if (turn.recording) return [{ own: turn.recording }];
-    if (turn.id === NAME) return [];
+    const own: Part[] = turn.recording ? [{ own: turn.recording }] : [];
+    if (turn.id === NAME) return [...own, ...narrator('type-your-name')];
     const spare = this.spare(turn);
-    return spare ? narrator(`word-${spare}`) : [];
+    const word = turn.recording ? own : spare ? narrator(`word-${spare}`) : [];
+    return [...word, ...narrator('type-it')];
   }
 
-  /** After the word: the recording for a name or family word, else a word of praise. */
+  /**
+   * After the word: a name's recording and "You typed your name!"; a family word's recording; then, in turns,
+   * "You typed a word!" and the usual words of praise.
+   */
   private cheer(turn: Turn): Part[] {
-    if (turn.recording) return [{ own: turn.recording }];
+    const own: Part[] = turn.recording ? [{ own: turn.recording }] : [];
+    if (turn.id === NAME) return [...own, ...narrator('praise-typed-name')];
+    const typed = narrator('praise-typed-word');
+    if (!this.saidTyped && typed.length > 0) {
+      this.saidTyped = true;
+      return [...own, ...typed];
+    }
+    this.saidTyped = false;
     const word = pickPraise(this.lastPraise, false);
     this.lastPraise = word;
     const clip = praiseClip(word);
-    return clip ? [{ clip }] : [];
+    return [...own, ...(clip ? [{ clip }] : [])];
   }
 
   /** The word as the narrator has it: a built-in word, or a family word that is one of the spare words. */

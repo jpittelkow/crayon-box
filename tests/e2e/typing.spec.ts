@@ -27,7 +27,9 @@ test('a word: the next key glows, a wrong key only says its letter, screen keys 
   await expect(page.locator('.typing-keys .typing-key')).toHaveCount(26);
   const rows = await page.locator('.typing-keys > *').evaluateAll((rs) => rs.map((r) => r.querySelectorAll('.typing-key').length));
   expect(rows).toEqual([10, 9, 7]);
+  // The word is said, then "Type it!".
   await expect.poll(() => clips(page, 'word-sun')).toBe(1);
+  await expect.poll(() => clips(page, 'type-it')).toBe(1);
 
   // The next key glows, and the first box waits for it.
   await expect(key(page, 'S')).toHaveClass(/is-next/);
@@ -38,6 +40,12 @@ test('a word: the next key glows, a wrong key only says its letter, screen keys 
   await expect.poll(() => clips(page, 'letter-A')).toBe(1);
   await expect(screen(page)).toHaveAttribute('data-at', '0');
   await expect(page.locator('.typing-box.is-in')).toHaveCount(0);
+  // A second other key: after its letter, the narrator names the key to find, once.
+  await key(page, 'D').tap();
+  await expect.poll(() => clips(page, 'type-find-S')).toBe(1);
+  await key(page, 'F').tap();
+  await expect.poll(() => clips(page, 'letter-F')).toBe(1);
+  expect(await clips(page, 'type-find-S')).toBe(1);
 
   // The right key goes in, and the glow moves on.
   await key(page, 'S').tap();
@@ -54,6 +62,7 @@ test('a word: the next key glows, a wrong key only says its letter, screen keys 
   // Typed: the word said slowly, a star on the picture, and Next brings the next word.
   await expect(screen(page)).toHaveAttribute('data-done', 'true', { timeout: 10_000 });
   await expect.poll(() => clips(page, 'slow-sun')).toBe(1);
+  await expect.poll(() => clips(page, 'praise-typed-word')).toBe(1);
   await expect(page.locator('.typing-done-star')).toBeVisible();
   await page.getByRole('button', { name: 'Next word' }).tap();
   await expect(screen(page)).not.toHaveAttribute('data-word', 'sun');
