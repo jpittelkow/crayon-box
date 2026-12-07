@@ -22,6 +22,8 @@ export interface KidPrefs {
   ordered: boolean;
   /** Words is on for this kid (ADR 0039): a third tile on the start screen. Off by default; left out when off. */
   words?: boolean;
+  /** Less help as a letter is learned (ADR 0049, F9): on by default, so stored only as `false` when a parent turned it off. */
+  fade?: false;
 }
 
 export interface KidProgress {
@@ -39,6 +41,13 @@ export interface KidProgress {
   words?: string[];
   /** How often "Now the next letter." was said to this kid (ADR 0039: the first few times only). */
   nextSaid?: number;
+  /**
+   * Per letter key: good finishes (no hint past step 1) counted towards the guide fading (ADR 0049). A helped finish
+   * moves it back a step. Missing for a letter (or a file from before ADR 0049): the letter's `help.alone`.
+   */
+  fade?: Record<string, number>;
+  /** Keys of letters drawn freehand in a draw-it turn (ADR 0049). Left out while there are none. */
+  drawn?: string[];
 }
 
 /** Who says the letters: the app's narrator (stored as 'windows', its name before ADR 0032), or a parent. */
@@ -82,6 +91,7 @@ export async function loadPrefs(storage: GameStorage, kidId: string): Promise<Ki
     sets: cleanSets(raw?.sets ?? DEFAULT_PREFS.sets),
     ordered: raw?.ordered === true,
     ...(raw?.words === true ? { words: true } : {}),
+    ...(raw?.fade === false ? { fade: false as const } : {}),
   };
 }
 
@@ -90,6 +100,7 @@ export async function savePrefs(storage: GameStorage, kidId: string, prefs: KidP
     sets: cleanSets(prefs.sets),
     ordered: prefs.ordered,
     ...(prefs.words ? { words: true } : {}),
+    ...(prefs.fade === false ? { fade: false } : {}),
   });
 }
 
@@ -107,6 +118,10 @@ export async function loadProgress(storage: GameStorage, kidId: string): Promise
   if (words.length > 0) progress.words = words;
   const said = raw?.nextSaid;
   if (typeof said === 'number' && Number.isFinite(said) && said > 0) progress.nextSaid = Math.floor(said);
+  const fade = cleanCounts(raw?.fade);
+  if (fade) progress.fade = fade;
+  const drawn = list(raw?.drawn);
+  if (drawn.length > 0) progress.drawn = drawn;
   return progress;
 }
 
@@ -173,6 +188,50 @@ function cleanHelp(raw: unknown): Record<string, LetterHelp> {
   return out;
 }
 
+/** Counts as saved, dropping anything that isn't one; undefined when there are none. */
+function cleanCounts(raw: unknown): Record<string, number> | undefined {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return undefined;
+  const out: Record<string, number> = {};
+  for (const [key, v] of Object.entries(raw as Record<string, unknown>)) {
+    if (typeof v === 'number' && Number.isFinite(v) && v >= 0) out[key] = Math.floor(v);
+  }
+  return Object.keys(out).length > 0 ? out : undefined;
+}
+
+// ---- Less help as a letter is learned (ADR 0049) ----
+
+/** Good finishes before the road gets thinner (F2), and before only the start dots show. */
+export const FADE_THIN = 3;
+export const FADE_DOTS = 5;
+
+/** How much of the guide a letter shows: 0 the full road, 1 a thinner road, 2 start dots only. */
+export type FadeLevel = 0 | 1 | 2;
+
+/** A letter's good finishes towards fading: its own count, or for one from before ADR 0049 its `help.alone`. */
+export function fadeCount(progress: KidProgress, key: string): number {
+  return progress.fade?.[key] ?? progress.help[key]?.alone ?? 0;
+}
+
+export function levelOf(count: number): FadeLevel {
+  return count >= FADE_DOTS ? 2 : count >= FADE_THIN ? 1 : 0;
+}
+
+/** The guide a letter shows for this kid: always the full road when a parent turned fading off (F9). */
+export function fadeLevel(prefs: KidPrefs, progress: KidProgress, ch: string): FadeLevel {
+  if (prefs.fade === false) return 0;
+  return levelOf(fadeCount(progress, keyOf(ch)));
+}
+
+/**
+ * The count after a finish: one more when no hint past step 1 was needed (F1); after a helped finish, the count
+ * where the step before this one starts (F7), so start dots go back to the thinner road and that to the full road.
+ */
+export function nextFadeCount(count: number, helped: boolean): number {
+  if (!helped) return count + 1;
+  const level = levelOf(count);
+  return level === 2 ? FADE_THIN : level === 1 ? 0 : count;
+}
+
 /**
  * Records a finished letter: a star, in the game one more step along the path, and how much help it needed
  * (`step`, the highest hint step shown, 0 to 3).
@@ -189,6 +248,7 @@ export async function finishLetter(
   if (!progress.stars.includes(key)) progress.stars.push(key);
   if (inGame && !progress.game.includes(key)) progress.game.push(key);
   const help = progress.help[key] ?? { done: 0, alone: 0, top: 0 };
+  progress.fade = { ...progress.fade, [key]: nextFadeCount(fadeCount(progress, key), wasHelped(step)) };
   progress.help[key] = {
     done: help.done + 1,
     alone: help.alone + (wasHelped(step) ? 0 : 1),
@@ -214,6 +274,43 @@ export async function noteNextSaid(storage: GameStorage, kidId: string): Promise
   progress.nextSaid = (progress.nextSaid ?? 0) + 1;
   await storage.putJson(progressPath(kidId), progress);
   return progress;
+}
+
+/** A letter was drawn freehand in a draw-it turn (ADR 0049). */
+export async function noteDrawn(storage: GameStorage, kidId: string, ch: string): Promise<KidProgress> {
+  const progress = await loadProgress(storage, kidId);
+  const key = keyOf(ch);
+  const drawn = progress.drawn ?? [];
+  if (!drawn.includes(key)) drawn.push(key);
+  progress.drawn = drawn;
+  await storage.putJson(progressPath(kidId), progress);
+  return progress;
+}
+
+/**
+ * A parent's "Bring back the full road for every letter" (ADR 0049): every letter's count starts again at 0; stars,
+ * the game path and the hints' counts stay.
+ */
+export async function resetFade(storage: GameStorage, kidId: string): Promise<KidProgress> {
+  const progress = await loadProgress(storage, kidId);
+  const keys = new Set([...Object.keys(progress.help), ...Object.keys(progress.fade ?? {})]);
+  progress.fade = Object.fromEntries([...keys].map((k) => [k, 0]));
+  delete progress.drawn;
+  await storage.putJson(progressPath(kidId), progress);
+  return progress;
+}
+
+/** Where a kid is, for the parent screen: how many letters show a thinner road, start dots only, and were drawn. */
+export function fadeSummary(progress: KidProgress): { thin: number; dots: number; drawn: number } {
+  const keys = new Set([...Object.keys(progress.help), ...Object.keys(progress.fade ?? {})]);
+  let thin = 0;
+  let dots = 0;
+  for (const key of keys) {
+    const level = levelOf(fadeCount(progress, key));
+    if (level === 1) thin++;
+    else if (level === 2) dots++;
+  }
+  return { thin, dots, drawn: progress.drawn?.length ?? 0 };
 }
 
 /** A parent's reset: the kid's stars (letters and words) and game start again. */

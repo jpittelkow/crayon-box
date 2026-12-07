@@ -7,7 +7,14 @@ import {
   dayOf,
   daysBetween,
   demoDue,
+  FADE_DOTS,
+  FADE_THIN,
+  fadeLevel,
+  fadeSummary,
   finishLetter,
+  nextFadeCount,
+  noteDrawn,
+  resetFade,
   GAME_GROUPS,
   forgetKid,
   gameIndex,
@@ -580,5 +587,58 @@ describe('the line queue (ADR 0037)', () => {
     await v.say('A');
     await v.sayFinished('A', false);
     expect(FakeAudio.started).toEqual([]);
+  });
+});
+
+describe('less help as a letter is learned (ADR 0049)', () => {
+  const storage = () => appStorage(memoryBackend()).game('letters');
+  const on = { sets: ['capitals' as const], ordered: false };
+
+  it('a letter thins after 3 good finishes and shows start dots only after 5 (F1, F2)', async () => {
+    const s = storage();
+    const levels: number[] = [];
+    for (let i = 0; i < 6; i++) {
+      levels.push(fadeLevel(on, await loadProgress(s, 'k1'), 'A'));
+      await finishLetter(s, 'k1', 'A', false, i === 0 ? 1 : 0); // step 1 (the bigger dot) still counts as good
+    }
+    expect(levels).toEqual([0, 0, 0, 1, 1, 2]);
+    expect(FADE_THIN).toBe(3);
+    expect(FADE_DOTS).toBe(5);
+    // Each letter fades on its own.
+    expect(fadeLevel(on, await loadProgress(s, 'k1'), 'B')).toBe(0);
+  });
+
+  it('a helped finish does not count, and moves a faded letter back one step (F1, F7)', () => {
+    expect(nextFadeCount(1, true)).toBe(1);
+    expect(nextFadeCount(4, true)).toBe(0);
+    expect(nextFadeCount(7, true)).toBe(FADE_THIN);
+    expect(nextFadeCount(2, false)).toBe(3);
+  });
+
+  it('a parent can turn it off per kid (F9: on by default), and bring back the full road', async () => {
+    const s = storage();
+    expect((await loadPrefs(s, 'k1')).fade).toBeUndefined();
+    await savePrefs(s, 'k1', { ...on, fade: false });
+    expect((await loadPrefs(s, 'k1')).fade).toBe(false);
+    for (let i = 0; i < 5; i++) await finishLetter(s, 'k1', 'A', true);
+    await finishLetter(s, 'k1', 'L', true);
+    await noteDrawn(s, 'k1', 'A');
+    let p = await loadProgress(s, 'k1');
+    expect(fadeLevel({ ...on, fade: false }, p, 'A')).toBe(0);
+    expect(fadeLevel(on, p, 'A')).toBe(2);
+    expect(fadeSummary(p)).toEqual({ thin: 0, dots: 1, drawn: 1 });
+    p = await resetFade(s, 'k1');
+    expect(fadeLevel(on, p, 'A')).toBe(0);
+    expect(fadeSummary(p)).toEqual({ thin: 0, dots: 0, drawn: 0 });
+    expect(p.stars).toEqual(['cap-A', 'cap-L']);
+    expect(p.game).toEqual(['cap-A', 'cap-L']);
+  });
+
+  it('a kid from before ADR 0049 starts from the good finishes already counted', async () => {
+    const s = storage();
+    await s.putJson('kids/k1/progress.json', { stars: ['cap-A'], game: [], help: { 'cap-A': { done: 6, alone: 4, top: 2 } } });
+    const p = await loadProgress(s, 'k1');
+    expect(p.fade).toBeUndefined();
+    expect(fadeLevel(on, p, 'A')).toBe(1);
   });
 });

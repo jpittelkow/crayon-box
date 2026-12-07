@@ -355,14 +355,15 @@ whole thing in one place with its numbers, so a playtest can tune it.
     card explains it and the game's order. Practice shows a "Lines and shapes" tab first, eight tiles in two rows.
   - Not built: a parent's own recording of a shape's name (the recordings grid stays letters and numbers).
 
-### F. Later, after a playtest: fade the guide, then draw beside it
-Not built until the kids have played with B–D. Research 1.1 and 2.3 say help should fade and freehand copying
+### F. Fade the guide, then draw beside it (built 2026-12-06)
+**Built 2026-12-06** on the branch `letters/fade-and-draw-it`, as [ADR 0049](adr/0049-letters-less-help-as-a-letter-is-learned.md)
+says. Planned for after the kids had played with B–D. Research 1.1 and 2.3 say help should fade and freehand copying
 teaches most.
 - A letter finished three times shows a thinner road; five times, only start dots; then a "draw it" turn: the
   letter shown small at the side, an empty space beside it, "Now you draw it." The checker is lenient there
   (a shape about right counts; nothing marks it wrong). A parent can turn fading off.
 - Clips: `level-draw-it`, `level-draw-here` (made in phase A so this phase is still possible after 2026-12-31).
-- Needs its own short ADR when it is picked up.
+- Its ADR: [0049](adr/0049-letters-less-help-as-a-letter-is-learned.md) (Accepted 2026-12-06, mockups on boards 37 to 39).
 
 ### G. Then words (own ADR; part 1 built 2026-11-16)
 **Part 1 built 2026-11-16:** the Words tile (on per kid), the kid's name and the 24 words, one letter at a time into

@@ -27,10 +27,13 @@ import {
   deleteNameRecording,
   deleteRecording,
   findNameRecording,
+  fadeSummary,
   findRecording,
   loadLettersSettings,
   loadPrefs,
+  loadProgress,
   recordingKey,
+  resetFade,
   resetProgress,
   saveLettersSettings,
   saveNameRecording,
@@ -60,6 +63,7 @@ const SET_NAMES: Record<SetId, string> = {
 export async function renderLetters(el: HTMLElement, ctx: ParentSectionContext): Promise<void> {
   const { storage } = ctx;
   const rows = h('div', { style: 'display: flex; flex-direction: column; gap: 6px' });
+  const fadeRows = h('div', { style: 'display: flex; flex-direction: column; gap: 6px' });
   for (const kid of ctx.kids) {
     const prefs = await loadPrefs(storage, kid.id);
     const label = ctx.kidLabel(kid);
@@ -137,6 +141,7 @@ export async function renderLetters(el: HTMLElement, ctx: ParentSectionContext):
       reset,
     );
     rows.append(row);
+    fadeRows.append(await fadeRow(ctx, kid, label, prefs));
   }
 
   const settings = await loadLettersSettings(storage);
@@ -160,6 +165,17 @@ export async function renderLetters(el: HTMLElement, ctx: ParentSectionContext):
           'capitals come easiest first: straight lines (L F E H T I), then curves, then slants. Practice stays A to Z.',
       ),
       rows,
+    ),
+    card(
+      h('h2', {}, 'Less help as a letter is learned'),
+      h(
+        'p',
+        { class: 'pw-muted' },
+        'After 3 finishes without help the road gets thinner; after 5, only the start dots show, and then the kid ' +
+          'also draws the letter freehand beside a small copy (any try counts). Needing help brings the road back a ' +
+          'step. Each letter fades on its own; letters inside words keep the full road.',
+      ),
+      fadeRows,
     ),
     card(
       h('h2', {}, 'Writing words'),
@@ -279,6 +295,52 @@ export async function renderLetters(el: HTMLElement, ctx: ParentSectionContext):
 }
 
 /** One row per kid with a name: record their name (a couple of seconds), play it back, or remove it (ADR 0039). */
+/** One kid's fading switch (ADR 0049, on by default), where the kid is, and "Bring back the full road". */
+async function fadeRow(
+  ctx: ParentSectionContext,
+  kid: ParentSectionContext['kids'][number],
+  label: string,
+  prefs: Awaited<ReturnType<typeof loadPrefs>>,
+): Promise<HTMLElement> {
+  const { storage } = ctx;
+  const row = h('div', {
+    class: 'pw-row',
+    'data-fade': kid.id,
+    style: 'flex-wrap: wrap; row-gap: 10px; padding: 10px 0; border-bottom: 1px solid #e3e7ec',
+  });
+  const summary = h('span', { class: 'pw-muted' });
+  const describe = async () => {
+    if (prefs.fade === false) {
+      summary.textContent = 'Always the full road';
+      return;
+    }
+    const { thin, dots, drawn } = fadeSummary(await loadProgress(storage, kid.id));
+    const parts = [
+      thin && `${thin} ${thin === 1 ? 'letter' : 'letters'} thinner`,
+      dots && `${dots} start dots only`,
+      drawn && `${drawn} drawn freehand`,
+    ].filter(Boolean);
+    summary.textContent = parts.length > 0 ? parts.join(', ') : 'Every letter on the full road so far';
+  };
+  const toggle = switchRow(`Fades for ${label}`, null, prefs.fade !== false, (on) => {
+    if (on) delete prefs.fade;
+    else prefs.fade = false;
+    void savePrefs(storage, kid.id, prefs);
+    void describe();
+  });
+  const bringBack = button('Bring back the full road', () =>
+    confirmInline(row, `Bring back the full road for every letter for ${label}? Stars and the game stay.`, 'Bring back', async () => {
+      await resetFade(storage, kid.id);
+      row.replaceWith(await fadeRow(ctx, kid, label, prefs));
+    }),
+  );
+  const dot = h('span', { class: 'pw-avatar', style: 'width: 44px; height: 44px', 'aria-hidden': 'true' });
+  drawAvatar(dot, kid, undefined, 24);
+  await describe();
+  row.append(dot, toggle, summary, h('div', { class: 'pw-grow' }), bringBack);
+  return row;
+}
+
 async function nameRecordings(ctx: ParentSectionContext): Promise<HTMLElement> {
   const { storage } = ctx;
   const box = h('div', { style: 'display: flex; flex-direction: column; gap: 8px', 'data-name-recordings': '' });

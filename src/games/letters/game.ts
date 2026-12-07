@@ -26,6 +26,7 @@ import {
 import {
   dayOf,
   demoDue,
+  fadeLevel,
   findNameRecording,
   finishLetter,
   finishWord,
@@ -40,6 +41,8 @@ import {
   nextInSet,
   noteNextSaid,
   notePlayed,
+  noteDrawn,
+  type FadeLevel,
   type KidPrefs,
   type KidProgress,
 } from './progress';
@@ -97,6 +100,9 @@ const STILL_MS = 150;
 /** The drawing sound's loudness: this much for a slow line, louder with speed up to 1 (glyph units a second). */
 const DRAW_QUIET = 0.3;
 const DRAW_LOUD_SPEED = 300;
+/** Draw it (ADR 0049): this much line (glyph units) shows the tick; "Draw it here." after this long with nothing drawn. */
+const DRAW_MIN = 30;
+const DRAW_IDLE_MS = 8000;
 /** A pen near the screen mutes touches for this long after it was last seen (ADR 0026). */
 const PEN_GRACE_MS = 500;
 /** A touch reported wider than this (CSS px) is a palm, and is ignored (ADR 0003 rule 3). */
@@ -108,6 +114,12 @@ const SPOTS: [number, number][] = [
   [17, 31], [33, 31], [49, 31], [65, 31], [81, 31],
   [81, 71], [65, 71], [49, 71], [33, 71], [17, 71],
 ];
+/** The road's width at each fade level (ADR 0049, F3): the thinner road is half as wide. */
+const ROAD: Record<FadeLevel, { outline: number; fill: number }> = {
+  0: { outline: 25, fill: 20 },
+  1: { outline: 14, fill: 10 },
+  2: { outline: 14, fill: 10 },
+};
 const STAR =
   '<svg viewBox="0 0 48 48" width="60%" height="60%" fill="#ffffff" stroke="#23201c" stroke-width="4" ' +
   'stroke-linejoin="round" aria-hidden="true"><path d="M24 4l6 13 14 1.5-10.5 9.5L36.5 42 24 34.5 11.5 42l3-14L4 18.5 18 17z"/></svg>';
@@ -481,10 +493,19 @@ class LettersGame {
       return node;
     };
     const guide = (parent: SVGGElement) => g.strokes.forEach((s) => parent.append(svgEl('path', { d: pathData(s) })));
-    guide(layer('letters-outline', { stroke: INK, 'stroke-width': 25 }));
-    guide(layer('letters-road-fill', { stroke: '#f4efe6', 'stroke-width': 20 }));
-    guide(layer('letters-dots', { stroke: '#c9bba5', 'stroke-width': 2.2, 'stroke-dasharray': '0.1 5.5' }));
-    const filled = layer('letters-filled', { 'stroke-width': 20 });
+    // Less help as a letter is learned (ADR 0049): the full road, a thinner one, or start dots only. Never in the
+    // how-to or inside a word (F8).
+    const fade = howTo || word ? 0 : fadeLevel(this.prefs, this.progress, ch);
+    screen.dataset.fade = String(fade);
+    const road = ROAD[fade];
+    const outline = layer('letters-outline', { stroke: INK, 'stroke-width': road.outline });
+    guide(outline);
+    const roadFill = layer('letters-road-fill', { stroke: '#f4efe6', 'stroke-width': road.fill });
+    guide(roadFill);
+    if (fade === 0) guide(layer('letters-dots', { stroke: '#c9bba5', 'stroke-width': 2.2, 'stroke-dasharray': '0.1 5.5' }));
+    // Start dots only: the road shows once the letter is traced, under the kid's colour.
+    if (fade === 2) for (const l of [outline, roadFill]) l.setAttribute('display', 'none');
+    const filled = layer('letters-filled', { 'stroke-width': road.fill });
     filled.style.stroke = this.kidColor;
     const arrows = layer('letters-arrows');
     const starts = layer('letters-starts');
@@ -498,9 +519,9 @@ class LettersGame {
       starts.replaceChildren();
       const current = tracer.currentStroke;
       const shown = this.prefs.ordered ? [current] : g.strokes.map((_, i) => i);
-      arrows.setAttribute('opacity', started ? '0.55' : '1');
+      arrows.setAttribute('opacity', started || fade === 1 ? '0.55' : '1');
       for (const i of shown) {
-        if (i >= g.strokes.length) continue;
+        if (i >= g.strokes.length || fade === 2) continue;
         // One group per stroke; a stroke that goes down and back up (n, b, m) has an arrow for each way.
         const list = arrowsFor(g, i);
         if (list.length === 0) continue;
@@ -866,6 +887,7 @@ class LettersGame {
       left.replaceChildren();
       arrows.replaceChildren();
       starts.replaceChildren();
+      for (const l of [outline, roadFill]) l.removeAttribute('display');
       guide(filled);
       this.ctx.sound.play('fill');
       screen.append(confirm);
@@ -898,8 +920,10 @@ class LettersGame {
       card.append(this.badge('letters-done-star', STAR), this.badge('letters-speaker', SPEAKER));
       card.classList.add('is-done');
       if (!reducedMotion()) screen.append(confetti());
-      // After the how-to, what the kid picked.
-      const then = howTo?.then;
+      // After the how-to, what the kid picked. A letter traced well on start dots only is drawn freehand next (ADR 0049).
+      const drawIt = !howTo && fade === 2 && !hints.helped;
+      if (drawIt) screen.dataset.drawIt = 'next';
+      const then = howTo?.then ?? (drawIt ? () => this.showDrawIt(ch, mode) : undefined);
       const next = then ? null : this.nextAfter(ch, mode);
       screen.append(
         kidButton({
@@ -1249,6 +1273,148 @@ class LettersGame {
   }
 
   /** What the next arrow leads to: the next letter of the set in practice; the newly opened one in the game. */
+  // ---- Draw it (ADR 0049): the letter small at the side, an empty space beside it, nothing marked wrong ----
+
+  private showDrawIt(ch: string, mode: Mode): void {
+    const back = () => (mode === 'game' ? this.showPath() : this.showPractice());
+    const screen = this.screen('letters-draw', back);
+    screen.dataset.letter = ch;
+    screen.dataset.done = 'false';
+    const model = el('div', 'letters-model', { role: 'img', 'aria-label': `${nameOf(ch)} to copy` });
+    model.innerHTML = glyphMarkup(ch, 12);
+    const card = el('div', 'letters-card letters-draw-card');
+    const svg = svgEl('svg', { viewBox: VIEW, class: 'letters-svg', role: 'img', 'aria-label': `Draw ${nameOf(ch)} here` });
+    const ink = svgEl('g', { class: 'letters-ink', fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+    ink.style.stroke = this.kidColor;
+    svg.append(ink);
+    card.append(svg);
+
+    // "Now you draw it."; "Draw it here." once, if nothing is drawn for a while.
+    void this.voice.sayNow(narrator('level-draw-it'));
+    let total = 0;
+    const idle = setTimeout(() => {
+      if (total === 0 && screen.isConnected) {
+        screen.dataset.tip = 'draw-here';
+        this.voice.tip([narratorClip('level-draw-here')]);
+      }
+    }, DRAW_IDLE_MS);
+    this.cleanups.push(() => {
+      clearTimeout(idle);
+      this.voice.stop();
+    });
+
+    // Fingers and pens: a pen wins over the hand resting on the screen, and a palm is ignored (ADR 0003 rule 3).
+    const lines = new Map<number, { node: SVGPolylineElement; points: string[]; last: { x: number; y: number } }>();
+    let penDown = false;
+    const toGlyph = (e: PointerEvent) => {
+      const m = svg.getScreenCTM();
+      if (!m) return null;
+      const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
+      return { x: p.x, y: p.y };
+    };
+    const onDown = (e: PointerEvent) => {
+      // The kid can go on drawing once the tick shows.
+      if (!['false', 'ready'].includes(screen.dataset.done ?? '') || e.button > 0) return;
+      const pen = e.pointerType === 'pen';
+      if (e.pointerType === 'touch' && (penDown || Math.max(e.width, e.height) > PALM_CSS_PX)) return;
+      if (pen) {
+        penDown = true;
+        lines.clear();
+      }
+      const p = toGlyph(e);
+      if (!p) return;
+      try {
+        svg.setPointerCapture(e.pointerId);
+      } catch {
+        // Synthetic events in tests can't be captured; drawing still works.
+      }
+      const node = svgEl('polyline', { 'stroke-width': pen ? 6 : 9, opacity: 0.92 });
+      ink.append(node);
+      const point = `${Math.round(p.x * 10) / 10},${Math.round(p.y * 10) / 10}`;
+      lines.set(e.pointerId, { node, points: [point], last: p });
+      node.setAttribute('points', point);
+    };
+    const onMove = (e: PointerEvent) => {
+      const line = lines.get(e.pointerId);
+      const p = line && toGlyph(e);
+      if (!line || !p) return;
+      total += Math.hypot(p.x - line.last.x, p.y - line.last.y);
+      line.last = p;
+      line.points.push(`${Math.round(p.x * 10) / 10},${Math.round(p.y * 10) / 10}`);
+      line.node.setAttribute('points', line.points.join(' '));
+    };
+    const onUp = (e: PointerEvent) => {
+      if (e.pointerType === 'pen') penDown = false;
+      if (!lines.delete(e.pointerId) || lines.size > 0) return;
+      // Any try counts (F5): the tick shows once something is drawn.
+      if (total >= DRAW_MIN && screen.dataset.done === 'false') {
+        screen.dataset.done = 'ready';
+        screen.append(confirm);
+      }
+    };
+    svg.addEventListener('pointerdown', onDown);
+    svg.addEventListener('pointermove', onMove);
+    svg.addEventListener('pointerup', onUp);
+    svg.addEventListener('pointercancel', onUp);
+
+    const wipe = kidButton({
+      kind: 'action-lg',
+      label: 'Wipe',
+      html: icons.startOver(58),
+      className: 'letters-wipe',
+      onTap: () => {
+        if (screen.dataset.done === 'true' || screen.dataset.done === 'saving') return;
+        this.ctx.sound.play('undo');
+        ink.replaceChildren();
+        lines.clear();
+        total = 0;
+        confirm.remove();
+        screen.dataset.done = 'false';
+      },
+    });
+    const confirm = kidButton({
+      kind: 'action-lg',
+      label: 'Done',
+      html: icons.check(84),
+      className: 'letters-confirm',
+      onTap: () => void done(),
+    });
+    // The tick: praise and a star, like a traced letter (F6); then on to the next letter.
+    const done = async () => {
+      if (screen.dataset.done !== 'ready') return;
+      screen.dataset.done = 'saving';
+      confirm.remove();
+      wipe.remove();
+      clearTimeout(idle);
+      await this.saved;
+      this.progress = await noteDrawn(this.ctx.storage, this.ctx.kid.id, ch);
+      this.ctx.sound.play('cheer');
+      void this.voice.sayFinished(ch, false);
+      card.append(this.badge('letters-done-star', STAR));
+      card.classList.add('is-done');
+      if (!reducedMotion()) screen.append(confetti());
+      const next = this.nextAfter(ch, mode);
+      screen.append(
+        kidButton({
+          kind: 'action-lg',
+          label: 'Next letter',
+          html: icons.more(84),
+          className: 'letters-next',
+          onTap: () => {
+            this.tap();
+            if (next) this.showTrace(next, mode);
+            else back();
+          },
+        }),
+      );
+      screen.dataset.done = 'true';
+    };
+
+    const row = el('div', 'letters-draw-row');
+    row.append(model, card);
+    screen.append(row, wipe);
+  }
+
   private nextAfter(ch: string, mode: Mode): string | null {
     if (mode === 'practice') return nextInSet(ch);
     const path = this.path;
