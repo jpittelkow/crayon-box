@@ -43,7 +43,8 @@ code can come later. So the lines go first, the build after.
    need are known rather than guessed. By 2026-12-13. Draft below. **Mockups done 2026-12-06:** boards 45 to 49 on
    the canvas (candles, blowing them out, ice cream scoops, cutting cookies, a thing from the shelf shown big),
    written by `docs/design/mockups/make-kitchen-boards.py`. The start screen with all five recipes and the shelf
-   were already boards 26 and 33. The batch is in `generate.mjs` as `ONLY=kitchen2` (11 lines).
+   were already boards 26 and 33. The batch is in `generate.mjs` as `ONLY=kitchen2` (11 lines). The owner approved boards 45 to
+   49 the same day.
 3. **One last Kitchen batch** (`ONLY=kitchen2`): the redos and the gap lines below, three takes each. Run
    2026-12-13; the owner's picks; a redo-only run by 2026-12-20 at the latest. 2026-12-27 is for emergencies.
 
