@@ -11,21 +11,23 @@ loading a map from a folder), but more vehicles come first.
 ## 1. Letters: next (the owner, 2026-12-06)
 - Plan phase F (fade the guide, then draw beside it): [ADR 0049](adr/0049-letters-less-help-as-a-letter-is-learned.md)
   accepted 2026-12-06 (every recommendation, F1 to F9; boards 37 to 39), built the same day on the branch
-  `letters/fade-and-draw-it`. Left: merge and release it, then see whether a kid takes to the thinner road, the
+  `letters/fade-and-draw-it` and merged (PR #80). Left: release it, then see whether a kid takes to the thinner road, the
   start dots and the empty space.
 - Writing words (built in 0.9.0: the Words tile on the Letters start screen, turned on per kid in the
   parent screen; the kid's name first, then short words, one letter at a time), the later steps of [ADR 0039](adr/0039-writing-words.md): "build it" with letter tiles (W10,
   after the first playtest), less help on a word done before, "write it your way" (its own ADR). Their narrator
   lines are already made.
-- **Narrator deadline:** every line the letters and coloring plans need is shipped; any new line (a word the
-  family wants said, the Typing game's lines in section 2, the Kitchen game's in section 3) must be made before the voice
-  retires on 2026-12-31.
+- **Narrator deadline:** every line the letters, coloring and Typing plans need is shipped; any new line (a word
+  the family wants said, a Typing or Kitchen retake) must be made before the voice retires on 2026-12-31.
 
 ## 2. Typing: a new game (the owner, 2026-12-06; second)
-Simple: a word shows on the screen and the kid types it. Words are the kid's own name (from the profile on the
-device, ADR 0018: never in the repo) and simple words. Before building: an ADR (on-screen keys or the laptop's
-keyboard, how the kiosk lock treats keys, hints, which words) and mockups for the owner to review. Any narrator
-line it needs must be made before the voice retires on 2026-12-31.
+A word shows with its picture and a row of boxes, and the kid types it. [ADR 0050](adr/0050-typing-game.md)
+accepted 2026-12-06 (T1 to T9; boards 40 to 44), built the same day on `typing/design` (PR #81), with 30 narrator
+lines of its own (T8 changed by the owner). Left:
+- Listen to the new lines (`C:\tmp\gen3\audition.html` on the laptop; take 1 ships) and redo any before
+  2026-12-31.
+- On the laptop: the kiosk lock lets letter keys through and still blocks the escape keys.
+- Merge, release, and see whether a kid finds a glowing key on the full keyboard or needs the ABC keys first.
 
 ## 3. Kitchen (asked 2026-11-21; third, the owner 2026-12-06)
 The kids asked for hands-on "make a thing" games; the owner picked a Kitchen game with pizza first.
